@@ -19,6 +19,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map.Entry;
 
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -149,21 +150,17 @@ public class ProcesoRemesa {
 					
 					inicializarFicheroBiLog(operador);
 					 
-					//leerFicherosNuevos(operador);
+					leerFicherosNuevos(operador);
 					
-					System.out.println("ANTES:" +operador.toString());
-
-					//eliminarCaracteresEspeciales(operador);
+					eliminarCaracteresEspeciales(operador);
 					
-					System.out.println("DESPUES:" +operador.toString());
+					//subirFicherosSFTPXRT(operador); 
 
-					/*subirFicherosSFTPXRT(operador);
+				    subirFicheroSFTPAvatel(operador);
 
-					subirFicheroSFTPAvatel(operador);
+					subirFicheroLogSFTPAvatel(operador);// testeareste
 
-					subirFicheroLogSFTPAvatel(operador);
-
-					actualizarRemesasTratadas(operador);
+					/*actualizarRemesasTratadas(operador);
 
 					enviarCorreo(operador);
 
@@ -207,7 +204,6 @@ public class ProcesoRemesa {
 
 	private static void actualizarRemesasTratadas(Operador operador) {
 		proceso.addLog("\t\t F - Actualizar Estado Remesas enviadas");
-		//TODO falta mirar en que casos marcaremos error y parar la ejecución de esos ficheros
 
 		for(int i = 0; i < operador.getListadoFicheros().size(); i++) {
 
@@ -224,10 +220,12 @@ public class ProcesoRemesa {
 	private static void inicializarFicheroBiLog(Operador operador) {
 		String nombreFichero = "";
 		try {
-			nombreFichero = Constants.PATH_LOGS_ENVIOS+operador.getNombreOperador().toUpperCase()+"_"+utilidades.fechaHorasFicheroLog()+".txt";
+			String name = "Rem_"+operador.getNombreOperador().toUpperCase()+"_"+utilidades.fechaHorasFicheroLog()+".txt";
+			nombreFichero = Constants.PATH_LOGS_ENVIOS+name;
+			operador.setNameFile(name);
 			operador.setNombreFicheroLog(nombreFichero);
 			FileWriter myWriter = new FileWriter(nombreFichero);
-			myWriter.write("Resultado | Ruta |           Nombre Fichero         | ID de la remesa | Fecha de procesamiento | Importe total de la remesa | Num recibos");
+			myWriter.write("Resultado | Ruta |  Nombre Fichero | ID de la remesa | Fecha de procesamiento | Importe total de la remesa | Num recibos");
 			myWriter.write("\n");
 			myWriter.close();
 			proceso.addLog("\t\t\t Z - Creado fichero: "+nombreFichero);
@@ -257,19 +255,9 @@ public class ProcesoRemesa {
 	}
 
 	private static void subirFicheroLogSFTPAvatel(Operador operador) {
-		proceso.addLog("\t\t E - Subir fichero de logs al SFTP XRT");
+		proceso.addLog("\t\t E - Subir fichero de logs al SFTP Avatel");
 
 		try {
-
-
-			utilidades.setupJsch(Constants.USER_SFTP_AVATEL,Constants.HOST_SFTP_AVATEL,Constants.PASSWORD_SFTP_AVATEL);
-			utilidades.conectarSFTP();
-			proceso.addLog("\t\t\t E - Conexión establecida:  "+Constants.HOST_SFTP_AVATEL+"@"+Constants.USER_SFTP_AVATEL);
-
-			//TODO de momento lo haremos con int. Jorge ha pedido conectividad
-			utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/bi_logs");
-			proceso.addLog("\t\t\t E - cd:  /home/gossan/testAvatelRemesado/bi_logs");
-
 
 
 			for (Fichero ficheroLog : operador.getListadoFicheros()) {
@@ -288,8 +276,15 @@ public class ProcesoRemesa {
 				creacionLinea+="| "+ficheroLog.getNumeroRecibos()+" ";
 
 				agregarLineaLog(operador.getNombreFicheroLog(), creacionLinea);
+				
+				utilidades.setupJsch(Constants.USER_SFTP_AVATEL,Constants.HOST_SFTP_AVATEL,Constants.PASSWORD_SFTP_AVATEL);
+				utilidades.conectarSFTP();
+				proceso.addLog("\t\t\t E - Conexión establecida:  "+Constants.HOST_SFTP_AVATEL+"@"+Constants.USER_SFTP_AVATEL);
 
-				utilidades.subirSFTP(operador.getNombreFicheroLog(),ficheroLog.getNombre());
+				utilidades.getChannelSftp().cd(Constants.PATH_BI_LOGS);
+				proceso.addLog("\t\t\t E - cd:  "+Constants.PATH_BI_LOGS);
+				
+				utilidades.subirSFTP(operador.getNombreFicheroLog(),operador.obtenerNombreFicheroLog());
 				proceso.addLog("\t\t\t E - Subido fichero log :  "+ficheroLog.getNombre()+" en el directorio: bi_logs ");
 			}
 
@@ -317,9 +312,9 @@ public class ProcesoRemesa {
 			utilidades.conectarSFTP();
 			proceso.addLog("\t\t\t D - Conexión establecida:  "+Constants.HOST_SFTP_AVATEL+"@"+Constants.USER_SFTP_AVATEL);
 
-			//TODO de momento lo haremos con int. Jorge ha pedido conectividad
-			utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/treasure_out");
-			proceso.addLog("\t\t\t D - cd:  /home/gossan/testAvatelRemesado/treasure_out");
+			
+			utilidades.getChannelSftp().cd(Constants.PATH_TREASURE_OUT);
+			proceso.addLog("\t\t\t D - cd:  "+Constants.PATH_TREASURE_OUT);
 
 			File ficheros = new File(Constants.PATH_TMP_FILES);
 
@@ -346,14 +341,14 @@ public class ProcesoRemesa {
 		try {
 
 
-			utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_AVATEL, Constants.PASSWORD_SFTP_XRT);
+			utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
 			utilidades.conectarSFTPXRT();
-			proceso.addLog("\t\t\t C - Conexión establecida:  "+Constants.HOST_SFTP_AVATEL+"@"+Constants.USER_SFTP_XRT);
+			proceso.addLog("\t\t\t C - Conexión establecida:  "+Constants.HOST_SFTP_XRT+"@"+Constants.USER_SFTP_XRT);
 
 			if(modoTest) {
-				utilidades.getChannelSftpXRT().cd("TEST");
+				utilidades.getChannelSftpXRT().cd(Constants.PATH_XRT_TEST);
 			}else {
-				utilidades.getChannelSftpXRT().cd("SDD");
+				utilidades.getChannelSftpXRT().cd(Constants.PATH_XRT_SSD);
 			}
 
 			File ficheros = new File(Constants.PATH_TMP_FILES);
@@ -361,14 +356,13 @@ public class ProcesoRemesa {
 			for (final File fileEntry : ficheros.listFiles()) {
 				nombreFichero = fileEntry.getName();
 				utilidades.subirSFTPXRT(fileEntry.getAbsolutePath(),fileEntry.getName());
-				proceso.addLog("\t\t\t C - Subido fichero:  fileEntry.getName() en el directorio: "+((modoTest)?"TEST":"SDD"));
+				proceso.addLog("\t\t\t C - Subido fichero:  fileEntry.getName() en el directorio: "+((modoTest)?Constants.PATH_XRT_TEST:Constants.PATH_XRT_SSD));
 			}
 
 		} catch (JSchException | SftpException e) {
 			Fichero fit = operador.getListadoFicheros().get(operador.obtenerIndiceFichero(nombreFichero));
 			fit.setContieneErrores(true);
 			proceso.addLog("\t\t\t C - Error:  "+e.getMessage());
-
 		}
 
 
@@ -444,6 +438,10 @@ public class ProcesoRemesa {
 
 		operador.setListadoFicheros(new ArrayList<Fichero>());
 		
+		// limpiamos carpeta tmp
+		
+		limpiarCarpetaTemporal(operador);
+		
 		proceso.addLog("\t\t Z - Obtener Ficheros de BBDD");
 
 		try {
@@ -484,6 +482,16 @@ public class ProcesoRemesa {
 		}
 
 	}
+
+	private static void limpiarCarpetaTemporal(Operador operador) {
+		try {
+			FileUtils.cleanDirectory(new File(Constants.PATH_TMP_FILES));
+		} catch (IOException e) {
+			operador.setOperadorValido(false);
+			proceso.addLog("\t\t\t Z - Error al limpiar directorio tmp: "+e.getMessage());
+		} 
+	}
+
 
 	private void preiniciarProceso() throws IOException, JSchException {
 		utilidades = new Utils();

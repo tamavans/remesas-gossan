@@ -100,7 +100,7 @@ public class Utils {
 		JSch jsch = new JSch();
 		Session jschSession = jsch.getSession(username, remoteHost);
 		jschSession.setPassword(password);
-		jschSession.setPort(2222);
+		jschSession.setPort(Constants.PUERTO_XRT);
 		jschSession.setConfig("StrictHostKeyChecking", "no");
 		jschSession.connect();
 		this.channelSftpXRT = (ChannelSftp) jschSession.openChannel("sftp");

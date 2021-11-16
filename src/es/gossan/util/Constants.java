@@ -26,19 +26,23 @@ public class Constants {
 
 	public static final String USER_SFTP_XRT = "5251";
 	public static final String PASSWORD_SFTP_XRT = "GNACfmuT";
-	public static final String HOST_SFTP_XRT = "sign.sagexrtsaas.es";
+	public static final String HOST_SFTP_XRT = "localhost";
+	public static final int PUERTO_XRT = 6500;
 	
 	
 	/**
 	 * Directorios de SFTP avatel
 	 */
 	
-	public static final String PATH_TREASURE_OUT = "/algo/etc";
-	public static final String PATH_BI_LOGS = "/algo/etc";
+	public static final String PATH_TREASURE_OUT = "/home/gossan/testAvatelRemesado/treasure_out";
+	public static final String PATH_BI_LOGS = "/home/gossan/testAvatelRemesado/bi_logs";
 	
 	public static final String USER_SFTP_AVATEL = "gossan";
 	public static final String PASSWORD_SFTP_AVATEL = "pascuaL";
 	public static final String HOST_SFTP_AVATEL = "10.48.12.19";
 
+	
+	public static final String SPPLITTER = "\\";
+	//public static final String SPPLITTER = "/";
 	
 }

@@ -4,16 +4,19 @@ package es.gossan.dto;
 import java.util.ArrayList;
 import java.util.List;
 
+import es.gossan.util.Constants;
+
 public class Operador {
 	
 
-	private String nombreOperador; //x
-	private String url; // x
-	private String user; // x
-	private String password; // x
-	private String pathRemesas; // x
+	private String nombreOperador; 
+	private String url; 
+	private String user;
+	private String password; 
+	private String pathRemesas; 
+	private String nameFile;
 	private String nombreFicheroLog; // ruta en disco del fichero log
-	private List<Fichero> listadoFicheros; // x
+	private List<Fichero> listadoFicheros; 
 	private boolean operadorValido;
 	
 	public Operador() {
@@ -123,6 +126,16 @@ public class Operador {
 	}
 
 
+
+
+	public String obtenerNombreFicheroLog() {
+		return this.nameFile;
+	}
+
+
+	public void setNameFile(String name) {
+		this.nameFile= name;
+	}
 	
 
 
