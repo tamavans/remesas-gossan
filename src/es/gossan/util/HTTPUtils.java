@@ -40,6 +40,7 @@ import org.apache.http.params.HttpParams;
 
 
 
+@SuppressWarnings("deprecation")
 public enum HTTPUtils {
     client;
 
@@ -59,8 +60,7 @@ public enum HTTPUtils {
         return send(TIMEOUT, method, header, url, data, applicationJson);
     }
 
-    @SuppressWarnings("deprecation")
-	public HttpResponse send(int timeout, METHOD method, Map<String, String> header, String url, String data, ContentType applicationJson) throws Exception {
+    public HttpResponse send(int timeout, METHOD method, Map<String, String> header, String url, String data, ContentType applicationJson) throws Exception {
 
         HttpClient httpclient = null;
         if (StringUtils.startsWithIgnoreCase(url, "https")) {

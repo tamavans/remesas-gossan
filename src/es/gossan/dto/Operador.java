@@ -2,9 +2,9 @@
 package es.gossan.dto;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-
-import es.gossan.util.Constants;
+import java.util.Map;
 
 public class Operador {
 	
@@ -18,11 +18,17 @@ public class Operador {
 	private String nombreFicheroLog; // ruta en disco del fichero log
 	private List<Fichero> listadoFicheros; 
 	private boolean operadorValido;
+	private String ipSSH;
+	private String userSSH;
+	private String puertoSSH;
+	private String passwordSSH;
+	private Map<String,String> gsParams;
 	
 	public Operador() {
 		super();
 		this.listadoFicheros = new ArrayList<Fichero>();
 		this.operadorValido = true;
+		this.gsParams = new HashMap<String, String>();
 	}
 	
 	
@@ -135,6 +141,56 @@ public class Operador {
 
 	public void setNameFile(String name) {
 		this.nameFile= name;
+	}
+
+
+	public String getIpSSH() {
+		return ipSSH;
+	}
+
+
+	public void setIpSSH(String ipSSH) {
+		this.ipSSH = ipSSH;
+	}
+
+
+	public String getUserSSH() {
+		return userSSH;
+	}
+
+
+	public void setUserSSH(String userSSH) {
+		this.userSSH = userSSH;
+	}
+
+
+	public String getPuertoSSH() {
+		return puertoSSH;
+	}
+
+
+	public void setPuertoSSH(String puertoSSH) {
+		this.puertoSSH = puertoSSH;
+	}
+
+
+	public String getPasswordSSH() {
+		return passwordSSH;
+	}
+
+
+	public void setPasswordSSH(String passwordSSH) {
+		this.passwordSSH = passwordSSH;
+	}
+
+
+	public Map<String, String> getGsParams() {
+		return gsParams;
+	}
+
+
+	public void setGsParams(Map<String, String> gsParams) {
+		this.gsParams = gsParams;
 	}
 	
 

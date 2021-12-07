@@ -1,5 +1,8 @@
 package es.gossan.util;
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -7,15 +10,20 @@ import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.concurrent.TimeUnit;
 
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpResponse;
 import org.apache.http.entity.ContentType;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jcraft.jsch.ChannelSftp;
@@ -24,7 +32,11 @@ import com.jcraft.jsch.JSchException;
 import com.jcraft.jsch.Session;
 import com.jcraft.jsch.SftpException;
 
+import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
+import es.gossan.common.dto.app.bi.facturacion.GenCSBSEPADTO;
+import es.gossan.common.dto.app.bi.facturacion.TipoFicheroDevolucion;
 import es.gossan.common.dto.mail.MailDTO;
+import es.gossan.dto.Fichero;
 import es.gossan.dto.Operador;
 import es.gossan.util.HTTPUtils.METHOD;
 import okhttp3.MediaType;
@@ -36,7 +48,7 @@ import okhttp3.Response;
 //TODO en general, constantes y catchs
 
 public class Utils {
-	
+
 	public static final String TOKEN_COMA = ",";
 	public static final String TOKEN_PTOCOMA = ";";
 	private ChannelSftp channelSftp;
@@ -46,27 +58,27 @@ public class Utils {
 	private SimpleDateFormat sdfConHoras;
 	private Map<String,Operador> mapeo;
 	private String token;
-	
-	
+
+
 	public Utils() {
 		fechaActual = new Date();
 		sdf = new SimpleDateFormat("dd/MM/yyyy");
 		sdfConHoras = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 		mapeo = new HashMap<String, Operador>();
 	}
-	
+
 	public String getFecha() {
 		return sdf.format(fechaActual);
 	}
-	
+
 	public String getFechaConHoras() {
 		return sdfConHoras.format(fechaActual);
 	}
-	
+
 	public String getFechaSubGuiones() {
 		return getFecha().replace("/","_");
 	}
-	
+
 	public Date getFechaActual() {
 		return fechaActual;
 	}
@@ -82,20 +94,21 @@ public class Utils {
 	public void setMapeo(Map<String, Operador> mapeo) {
 		this.mapeo = mapeo;
 	}
-	
+
 	public Operador getInfoByPrefijo(String prefijo) {
 		return this.mapeo.get(prefijo);
 	}
-	
-	public void setupJsch(String username, String remoteHost, String password) throws JSchException {
+
+	public void setupJsch(String username, String remoteHost, String password, int puerto) throws JSchException {
 		JSch jsch = new JSch();
 		Session jschSession = jsch.getSession(username, remoteHost);
 		jschSession.setPassword(password);
+		jschSession.setPort(puerto);
 		jschSession.setConfig("StrictHostKeyChecking", "no");
 		jschSession.connect();
 		this.channelSftp = (ChannelSftp) jschSession.openChannel("sftp");
 	}
-	
+
 	public void setupJschXRT(String username, String remoteHost, String password) throws JSchException {
 		JSch jsch = new JSch();
 		Session jschSession = jsch.getSession(username, remoteHost);
@@ -108,38 +121,38 @@ public class Utils {
 
 	public void conectarSFTP() throws JSchException {
 		if(channelSftp!=null)
-		this.channelSftp.connect();
-		
+			this.channelSftp.connect();
+
 	}
-	
+
 	public void conectarSFTPXRT() throws JSchException {
 		if(channelSftpXRT!=null)
-		this.channelSftpXRT.connect();
-		
+			this.channelSftpXRT.connect();
+
 	}
 
 	public void desconectarSFTP() {
 		if(channelSftp!=null)
-		this.channelSftp.exit();
-		
+			this.channelSftp.exit();
+
 	}
-	
+
 	public void desconectarSFTPXRT() {
 		if(channelSftpXRT!=null)
-		this.channelSftpXRT.exit();
-		
+			this.channelSftpXRT.exit();
+
 	}
 
 	public void subirSFTP(String absolutePath, String string) throws SftpException {
 		if(channelSftp!=null)
-		channelSftp.put(absolutePath, string);
-		
+			channelSftp.put(absolutePath, string);
+
 	}
-	
+
 	public void subirSFTPXRT(String absolutePath, String string) throws SftpException {
 		if(channelSftpXRT!=null)
-		channelSftpXRT.put(absolutePath, string);
-		
+			channelSftpXRT.put(absolutePath, string);
+
 	}
 
 	public ChannelSftp getChannelSftp() {
@@ -149,9 +162,9 @@ public class Utils {
 	public void setChannelSftp(ChannelSftp channelSftp) {
 		this.channelSftp = channelSftp;
 	}
-	
-	
-	
+
+
+
 	public ChannelSftp getChannelSftpXRT() {
 		return channelSftpXRT;
 	}
@@ -161,14 +174,14 @@ public class Utils {
 	}
 
 	public String loginToken(Operador op, boolean resfrescarToken) throws Exception {
-		
+
 		if(!resfrescarToken) return this.getToken();
-		
+
 		String token = null;
 		Map<String, String> header = new HashMap<>();
 		header.put("Content-Type", ContentType.APPLICATION_JSON.toString());
 		try {
-			
+
 			HttpResponse response = HTTPUtils.client.send(METHOD.POST, header, "http://"+op.getUrl()+"/be-gossan/api/login", "{\"username\":\"" + op.getUser() + "\", \"password\":\"" + op.getPassword() + "\"}", ContentType.APPLICATION_JSON);
 			if (response != null && response.getStatusLine().getStatusCode() == 200) {
 				Map<String, String> map = (new ObjectMapper()).readValue(response.getEntity().getContent(),
@@ -185,7 +198,7 @@ public class Utils {
 		return token;
 
 	}
-	
+
 	public String sendGET(String credential, String path) throws IOException {
 		URL obj = new URL(path);
 		HttpURLConnection con = (HttpURLConnection) obj.openConnection();
@@ -209,8 +222,34 @@ public class Utils {
 		return "";
 
 	}	
-	
-	
+
+
+
+	public String sendPUT(String credential, String path) throws IOException {
+		URL obj = new URL(path);
+		HttpURLConnection con = (HttpURLConnection) obj.openConnection();
+		con.setRequestMethod("PUT");
+		con.setRequestProperty("Authorization", credential);
+		int responseCode = con.getResponseCode();
+		if (responseCode == HttpURLConnection.HTTP_OK) { // success
+			BufferedReader in = new BufferedReader(new InputStreamReader(
+					con.getInputStream()));
+			String inputLine;
+			StringBuffer response = new StringBuffer();
+
+			while ((inputLine = in.readLine()) != null) {
+				response.append(inputLine);
+			}
+			in.close();
+
+			return response.toString();
+		}
+
+		return "";
+
+	}	
+
+
 	public String fechaHorasFicheroLog() {
 		return new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
 	}
@@ -220,67 +259,105 @@ public class Utils {
 		try {
 			token = loginToken(op,false);
 		} catch (Exception e) {
-			
+
 		}
-		actualizarEstadoTramesa(token,idTramesa);
+		actualizarEstadoTramesa(op,token,idTramesa);
 	}
 
-	private void actualizarEstadoTramesa(String token, String idRemesa) {
-		
-		//TODO http://localhost:8080/be-gossan/api/app/xrt/remesas/updateRemesaTratata/10019
-		
+	private void actualizarEstadoTramesa(Operador operador, String token, String idRemesa) {
+
+
+		try {
+			sendPUT(token,"http://"+operador.getUrl()+"/be-gossan/api/app/xrt/remesas/updateRemesaTratata/"+idRemesa);
+		} catch (IOException e) {
+			// error
+		}
+
+
+
+
+
 	}
 
 	public void enviarCorreo(Operador operador) {
-		
+
 		MailDTO mailDto = new MailDTO();
-		mailDto.setFrom("elohim@gossan.es");
-		mailDto.setMails(Arrays.asList(StringUtils.split(StringUtils.replace("elohim@gossan.es",TOKEN_COMA,TOKEN_PTOCOMA),TOKEN_PTOCOMA)));
-		mailDto.setFromName("Elo");
-		mailDto.setReply("xxxx@aquimecontestas.com");
-		mailDto.setReplyName("aaaa");
-		mailDto.setSubject("Operador: "+operador.getNombreOperador());
-		mailDto.setTemplate("notificacion_generico.vm");
-	    Map<String, Object> data = new HashMap<>();
-        Map<String, String> values = new HashMap<>();
-        data.put("title","xxxxxxxx");
-        data.put("values", values);
-        values.put("Nº recibos","etc");
-        
-        String token;
+		mailDto.setFrom(operador.getGsParams().get("app.cliente.email.usr"));
+		mailDto.setMails(Arrays.asList(StringUtils.split(StringUtils.replace(Constants.SEND_TO,TOKEN_COMA,TOKEN_PTOCOMA),TOKEN_PTOCOMA)));
+		mailDto.setFromName(Constants.FROM_NAME);
+		mailDto.setReply(Constants.REPLY);
+		mailDto.setReplyName(Constants.REPLY_NAME);
+		mailDto.setSubject(Constants.SUBJECT+" "+operador.getNombreOperador());
+		mailDto.setTemplate(Constants.TEMPLATE);
+		Map<String, Object> data = new HashMap<>();
+		Map<String, Object> values = new HashMap<>();
+		data.put("operador",operador.getNombreOperador());
+		data.put("title",Constants.TITLE);
+		data.put("values", values);
+		data.put("th","<th></th>");
+		for(int i = 0; i < operador.getListadoFicheros().size(); i++) {
+
+
+			if(operador.getListadoFicheros().get(i).isContieneErrores()) {
+				data.put("th","<th>Ruta Error</th>");
+			}
+
+			Map<String,Object> hijo = new HashMap<String, Object>();
+			int indiceMapa = 1;
+			hijo.put(Integer.toString(indiceMapa),operador.getListadoFicheros().get(i).isContieneErrores()?Constants.ESTADO_KO:Constants.ESTADO_OK);
+			indiceMapa++;
+
+			if(operador.getListadoFicheros().get(i).isContieneErrores()) {
+				hijo.put(Integer.toString(indiceMapa),operador.getListadoFicheros().get(i).getRutaFichero());
+				indiceMapa++;
+			}else if(hayFicherosConErrores(operador)) {
+				hijo.put(Integer.toString(indiceMapa),"");
+				indiceMapa++;
+			}
+
+			hijo.put(Integer.toString(indiceMapa),operador.getListadoFicheros().get(i).getNombre());
+			indiceMapa++;
+			hijo.put(Integer.toString(indiceMapa),operador.getListadoFicheros().get(i).getNumeroRecibos());
+			indiceMapa++;
+			hijo.put(Integer.toString(indiceMapa),operador.getListadoFicheros().get(i).getImporteTotal());
+
+			if(!operador.getListadoFicheros().get(i).isContieneErrores()) {
+				values.put("hijo"+i+"_table-success",hijo);
+			}else {
+				values.put("hijo"+i+"_table-danger",hijo);
+			}
+
+		}
+
+		mailDto.setParamsTemplate(data);
+
+
+		String token;
 		try {
 			token = loginToken(operador,false);
 			ObjectMapper json = new ObjectMapper();
-	        doPost(token,"http://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
+			doPost(token,"http://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
 		} catch (Exception e) {
 			//CATCHS
 		}
-        
-		/*
-					 * {
-			  "from":"elohim@gossan.es",
-			  "fromname":"Elo",
-			  "reply":"elohim@gossan.es",
-			  "replyName":"AContestar",
-			  "subject":"Fichero de Remesas WIKIKER",
-			  "template":"notificacion_generico.vm",
-			  "paramsTemplate":
-			    {
-			      "title": "Hola, <br> <br> el fichero  de remesas <b>BANCO_2222_ww_1_20211007163800.xml</b> del operador <b>AVATEL SUR</b>, ha sido cargado de manera satisfactoria en XRT con el siguiente contenido:",
-			      "values":{
-			        "Nº recibos":"130",
-			        "Importe total" :"58.23 EUR"
-			      }
-			    }
-			  ,
-			  "mails": ["elohim@gossan.es"],
-			  "ccmails": ["jcaba@avatel.es"]
-			  }
-		 */
-		
-		//TODO hacer aqui la gestion de envio de correo. Llamar a beGossan
-		
-		
+
+
+
+
+	}
+
+	private boolean hayFicherosConErrores(Operador operador) {
+		for(int i = 0; i < operador.getListadoFicheros().size(); i++) {
+			if(operador.getListadoFicheros().get(i).isContieneErrores()) return true;
+		}
+		return false;
+	}
+
+	private boolean hayFicherosConErrores(List<Fichero> listadoFicheros) {
+		for(int i = 0; i < listadoFicheros.size(); i++) {
+			if(listadoFicheros.get(i).isContieneErrores()) return true;
+		}
+		return false;
 	}
 
 	private String doPost(String credential, String path, String bodyRequest)  {
@@ -315,7 +392,143 @@ public class Utils {
 	public void setToken(String token) {
 		this.token = token;
 	}
-	
-	
-	
+
+	public void enviarCorreoDevoluciones(List<Fichero> listadoFicheros) {
+
+		MailDTO mailDto = null;
+
+		for(int i = 0; i < listadoFicheros.size(); i++) {
+
+			mailDto = new MailDTO();
+
+			Operador operador = this.buscarOperadorByPrefijo(listadoFicheros.get(i).getIdRemesa());
+
+			if(operador == null) {
+				operador = new Operador();
+				operador.setGsParams(new HashMap<String, String>());
+				operador.getGsParams().put("app.cliente.email.usr","elohim@gossan.es"); // email avatel
+				operador.setNombreOperador("OPERADOR NO IDENTIFICADO"); // OK
+				operador.setUrl("localhost:8080"); 
+				operador.setUser("gossan");
+				operador.setPassword("gossan");
+
+			}
+
+
+			mailDto.setFrom(operador.getGsParams().get("app.cliente.email.usr"));
+			mailDto.setMails(Arrays.asList(StringUtils.split(StringUtils.replace(Constants.SEND_TO_DEVOLUCIONES,TOKEN_COMA,TOKEN_PTOCOMA),TOKEN_PTOCOMA)));
+			mailDto.setFromName(Constants.FROM_NAME);
+			mailDto.setReply(Constants.REPLY);
+			mailDto.setReplyName(Constants.REPLY_NAME);
+			mailDto.setSubject(Constants.SUBJECT_DEVOLUCION+" "+operador.getNombreOperador());
+			mailDto.setTemplate(Constants.TEMPLATE_DEV);
+			Map<String, Object> data = new HashMap<>();
+			Map<String, Object> values = new HashMap<>();
+			data.put("operador",operador.getNombreOperador());
+			data.put("title",Constants.TITLE_DEVOLUCIONES);
+			data.put("values", values);
+			data.put("th","<th></th><th></th>");
+
+
+			if(listadoFicheros.get(i).isContieneErrores()) {
+				data.put("th","<th>Tipo Error </th> <th>Ruta</th>");
+			}
+
+			Map<String,Object> hijo = new HashMap<String, Object>();
+			int indiceMapa = 1;
+			hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).isContieneErrores()?Constants.ESTADO_KO:Constants.ESTADO_OK);
+			indiceMapa++;
+
+			if(listadoFicheros.get(i).isContieneErrores()) {
+				
+				hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getTipoError());
+				indiceMapa++;
+				hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getRutaFichero());
+				indiceMapa++;
+				
+			}else if(hayFicherosConErrores(listadoFicheros)) {
+				hijo.put(Integer.toString(indiceMapa),"");
+				indiceMapa++;
+				hijo.put(Integer.toString(indiceMapa),"");
+				indiceMapa++;
+			}else {
+				hijo.put(Integer.toString(indiceMapa),"");
+				indiceMapa++;
+				hijo.put(Integer.toString(indiceMapa),"");
+				indiceMapa++;
+			}
+			
+			hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getNombre());
+			indiceMapa++;
+			hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getIdRemesa());
+			indiceMapa++;
+			hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getNumeroRecibos());
+			indiceMapa++;
+			hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getImporteTotal());
+
+			if(!listadoFicheros.get(i).isContieneErrores()) {
+				values.put("hijo"+i+"_table-success",hijo);
+			}else {
+				values.put("hijo"+i+"_table-danger",hijo);
+			}
+
+			mailDto.setParamsTemplate(data);
+
+
+			String token;
+			try {
+				token = loginToken(operador,false);
+				ObjectMapper json = new ObjectMapper();
+				doPost(token,"http://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
+			} catch (Exception e) {
+				//CATCHS
+			}
+
+		}
+	}
+
+	public List<ErroresRecepcionCSBDTO> devolverRemesa(Operador operador, File fichero) throws Exception {
+
+		GenCSBSEPADTO dto = new GenCSBSEPADTO();
+		dto.setFechaDevolucion(null);
+		dto.setFileName(fichero.getName());
+		dto.setTipoFichero(TipoFicheroDevolucion.SEPA_XML.ordinal());
+		dto.setIs(IOUtils.toByteArray(new FileInputStream(fichero)));
+		dto.setValidarCodigoRemesa(true);
+		dto.setValidarReferenciaSEPA(true);
+
+		String token = loginToken(operador,false);
+		ObjectMapper json = new ObjectMapper();
+
+		String respuesta = doPost(token,"http://"+operador.getUrl()+"/be-gossan/api/app/co/devoluciones/devolver",json.writeValueAsString(Collections.singletonList(dto)));
+
+		List<ErroresRecepcionCSBDTO> listadoErrores = null;
+
+		try {
+			listadoErrores = json.readValue(respuesta,new TypeReference<List<ErroresRecepcionCSBDTO>>() {
+			});
+		}catch(Exception e) {
+			listadoErrores = null;
+		}
+
+		return listadoErrores;
+	}	
+
+	private  Operador buscarOperadorByPrefijo(String idRemesa) {
+		Operador op = null;
+		String prefijo = idRemesa.split("_")[0];
+		for (Entry<String, Operador> servidores : this.getMapeo().entrySet()) {
+
+			Operador operador = servidores.getValue();
+
+			if(prefijo.equals(operador.getGsParams().get("PREFIJO_REMESA_SEPA"))) {
+				op = operador;
+				break;
+			}
+
+		}
+
+		return op;
+	}
+
 }

@@ -10,6 +10,8 @@ public class Fichero {
 	private String importeTotal;
 	private String numeroRecibos;
 	private String rutaFichero;
+	private String tipoError;
+	
 	
 	public Fichero(String nombre) {
 		this.nombre= nombre;
@@ -59,6 +61,16 @@ public class Fichero {
 
 	public void setRutaFichero(String rutaFichero) {
 		this.rutaFichero = rutaFichero;
+	}
+
+	
+	
+	public String getTipoError() {
+		return tipoError;
+	}
+
+	public void setTipoError(String tipoError) {
+		this.tipoError = tipoError;
 	}
 
 	@Override
