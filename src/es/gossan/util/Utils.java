@@ -45,7 +45,6 @@ import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 
-//TODO en general, constantes y catchs
 
 public class Utils {
 
@@ -406,11 +405,11 @@ public class Utils {
 			if(operador == null) {
 				operador = new Operador();
 				operador.setGsParams(new HashMap<String, String>());
-				operador.getGsParams().put("app.cliente.email.usr","elohim@gossan.es"); // email avatel
-				operador.setNombreOperador("OPERADOR NO IDENTIFICADO"); // OK
-				operador.setUrl("localhost:8080"); 
-				operador.setUser("gossan");
-				operador.setPassword("gossan");
+				operador.getGsParams().put("app.cliente.email.usr",Constants.EMAIL_OPERADOR_POR_DEFECTO); // email avatel
+				operador.setNombreOperador("OPERADOR NO IDENTIFICADO"); 
+				operador.setUrl(Constants.URL_OPERADOR_POR_DEFECTO); 
+				operador.setUser(Constants.USER_OPERADOR_POR_DEFECTO);
+				operador.setPassword(Constants.PASSWORD_OPERADOR_POR_DEFECTO);
 
 			}
 

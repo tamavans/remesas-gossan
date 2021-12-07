@@ -47,7 +47,6 @@ import es.gossan.util.Constants;
 import es.gossan.util.Utils;
 
 
-//TODO en general, constantes y catchs
 
 public class ProcesoRemesa {
 
@@ -244,16 +243,16 @@ public class ProcesoRemesa {
 		
 	try {
 			// PRO
-			//utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
-			//utilidades.conectarSFTPXRT();
-			//utilidades.getChannelSftpXRT().cd(Constants.PATH_XRT_SSDEV);
-			//proceso.addLog("\t\t  D. Poscionamos en: cd "+Constants.PATH_XRT_SSDEV);
+			utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
+			utilidades.conectarSFTPXRT();
+			utilidades.getChannelSftpXRT().cd(Constants.PATH_XRT_SSDEV);
+			proceso.addLog("\t\t  D. Poscionamos en: cd "+Constants.PATH_XRT_SSDEV);
 			
 			//TESTER
-			utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);
-			utilidades.conectarSFTP();
-			utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/SSDEV");
-			proceso.addLog("\t\t  D. Poscionamos en: cd /home/gossan/testAvatelRemesado/SSDEV");
+			//utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);
+			//utilidades.conectarSFTP();
+			//utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/SSDEV");
+			//proceso.addLog("\t\t  D. Poscionamos en: cd /home/gossan/testAvatelRemesado/SSDEV");
 			
 			
 			proceso.addLog("\t\t  D. Procedemos a eliminar ficheros"); 
@@ -320,8 +319,8 @@ public class ProcesoRemesa {
 						creacionLinea+="/return_errors ";
 						ficheroLog.setRutaFichero("/return_errors");
 					}else {
-						ficheroLog.setRutaFichero("/treasureman");
-						creacionLinea+="/treasureman ";
+						ficheroLog.setRutaFichero("/treasure_man");
+						creacionLinea+="/treasure_man ";
 					}
 				}
 
@@ -389,12 +388,12 @@ public class ProcesoRemesa {
 								proceso.addLog("\t\t\t\t  C. NO contiene prefijo. Movemos fichero a treasure_man");
 
 								// PRO
-								//utilidades.getChannelSftp().cd(Constants.PATH_TREASURE_MAN);
-								//proceso.addLog("\t\t\t\t  C. cd "+Constants.PATH_TREASURE_MAN);
+								utilidades.getChannelSftp().cd(Constants.PATH_TREASURE_MAN);
+								proceso.addLog("\t\t\t\t  C. cd "+Constants.PATH_TREASURE_MAN);
 								
 								//TESTER
-								utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/treasure_man");
-								proceso.addLog("\t\t\t\t  C. cd /home/gossan/testAvatelRemesado/treasure_man");
+								//utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/treasure_man");
+								//proceso.addLog("\t\t\t\t  C. cd /home/gossan/testAvatelRemesado/treasure_man");
 								File fileEntry = new File(Constants.PATH_TMP_FILES+listadoFicheros.get(i).getNombre());
 								utilidades.subirSFTP(fileEntry.getAbsolutePath(),fileEntry.getName());
 								listadoFicheros.get(i).setContieneErrores(true);
@@ -427,12 +426,12 @@ public class ProcesoRemesa {
 									}
 									
 									//PRO
-									//utilidades.getChannelSftp().cd(Constants.PATH_TREASURE_IN);
-									//proceso.addLog("\t\t\t\t  C. cd "+Constants.PATH_TREASURE_IN);
+									utilidades.getChannelSftp().cd(Constants.PATH_TREASURE_IN);
+									proceso.addLog("\t\t\t\t  C. cd "+Constants.PATH_TREASURE_IN);
 									
 									//TESTER
-									utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/treasure_in");
-									proceso.addLog("\t\t\t\t  C. cd /home/gossan/testAvatelRemesado/treasure_in");
+									//utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/treasure_in");
+									//proceso.addLog("\t\t\t\t  C. cd /home/gossan/testAvatelRemesado/treasure_in");
 									
 									
 									utilidades.subirSFTP(fileEntry.getAbsolutePath(),fileEntry.getName());
@@ -455,13 +454,13 @@ public class ProcesoRemesa {
 									proceso.addLog("\t\t\t\t  C. Movemos fichero a treasure_error");
 									
 									// PRO
-									//utilidades.getChannelSftp().cd(Constants.PATH_TREASURE_ERROR);
-									//proceso.addLog("\t\t\t\t  C. cd "+Constants.PATH_TREASURE_ERROR);
+									utilidades.getChannelSftp().cd(Constants.PATH_TREASURE_ERROR);
+									proceso.addLog("\t\t\t\t  C. cd "+Constants.PATH_TREASURE_ERROR);
 									
 									
 									//TESTER
-									utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/treasure_error");
-									proceso.addLog("\t\t\t\t  C. cd /home/gossan/testAvatelRemesado/treasure_error");
+									//utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/treasure_error");
+									//proceso.addLog("\t\t\t\t  C. cd /home/gossan/testAvatelRemesado/treasure_error");
 									
 									File fileEntry = new File(Constants.PATH_TMP_FILES+listadoFicheros.get(i).getNombre());
 									utilidades.subirSFTP(fileEntry.getAbsolutePath(),fileEntry.getName());
@@ -525,16 +524,16 @@ public class ProcesoRemesa {
 		if(listadoFicheros!=null && !listadoFicheros.isEmpty()) {
 			try {
 				// PRO
-				//utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
-				//utilidades.conectarSFTPXRT();
-				//utilidades.getChannelSftpXRT().cd(Constants.PATH_XRT_SSDEV);
-				//proceso.addLog("\t\t  B. Nos dirigimoos a: cd "+Constants.PATH_XRT_SSDEV); 
+				utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
+				utilidades.conectarSFTPXRT();
+				utilidades.getChannelSftpXRT().cd(Constants.PATH_XRT_SSDEV);
+				proceso.addLog("\t\t  B. Nos dirigimoos a: cd "+Constants.PATH_XRT_SSDEV); 
 				
 				//TESTER
-				utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);
-				utilidades.conectarSFTP();
-				utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/SSDEV");
-				proceso.addLog("\t\t  B. Nos dirigimoos a: cd /home/gossan/testAvatelRemesado/SSDEV"); 
+				//utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);
+				//utilidades.conectarSFTP();
+				//utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/SSDEV");
+				//proceso.addLog("\t\t  B. Nos dirigimoos a: cd /home/gossan/testAvatelRemesado/SSDEV"); 
 
 
 				for(int i = 0; i < listadoFicheros.size(); i++) {
@@ -605,16 +604,16 @@ public class ProcesoRemesa {
 		try {
 			
 			// PRO
-			//utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
-			//utilidades.conectarSFTPXRT();
-			//Vector<LsEntry> vectorFicheros = utilidades.getChannelSftpXRT().ls(Constants.PATH_XRT_SSDEV);
-			//proceso.addLog("\t\t  A. Listamos ficheros: ls "+Constants.PATH_XRT_SSDEV); 
+			utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
+			utilidades.conectarSFTPXRT();
+			Vector<LsEntry> vectorFicheros = utilidades.getChannelSftpXRT().ls(Constants.PATH_XRT_SSDEV);
+			proceso.addLog("\t\t  A. Listamos ficheros: ls "+Constants.PATH_XRT_SSDEV); 
 			
 			//TESTER
-			utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);
-			utilidades.conectarSFTP();
-			Vector<LsEntry> vectorFicheros = utilidades.getChannelSftp().ls("/home/gossan/testAvatelRemesado/SSDEV");
-			proceso.addLog("\t\t  A. Listamos ficheros: ls /home/gossan/testAvatelRemesado/SSDEV"); 
+			//utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);
+			//utilidades.conectarSFTP();
+			//Vector<LsEntry> vectorFicheros = utilidades.getChannelSftp().ls("/home/gossan/testAvatelRemesado/SSDEV");
+			//proceso.addLog("\t\t  A. Listamos ficheros: ls /home/gossan/testAvatelRemesado/SSDEV"); 
 			
 
 			if(vectorFicheros!=null && !vectorFicheros.isEmpty()) {
@@ -944,7 +943,7 @@ public class ProcesoRemesa {
 					operador.setGsParams(informacion.getListadoParams());
 
 					operador.setPathRemesas(operador.getGsParams().get("CO_DIR_GENDEBITO"));
-					operador.setIpSSH(operador.getGsParams().get("REM_MACHINE"));
+					operador.setIpSSH(operador.getGsParams().get("SFTP_REMESAS"));
 					operador.setPasswordSSH(operador.getGsParams().get("REM_PASSWD"));
 					operador.setUserSSH(operador.getGsParams().get("REM_USUARIO"));
 					operador.setPuertoSSH(operador.getGsParams().get("REM_PORT"));
