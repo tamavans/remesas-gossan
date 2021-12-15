@@ -92,7 +92,7 @@
     {
       "title": "Hola, <br> <br> el fichero  de remesas <b>BANCO_2222_ww_1_20211007163800.xml</b> del operador <b>AVATEL SUR</b>, ha sido cargado de manera satisfactoria en XRT con el siguiente contenido:",
       "values":{
-        "Nº recibos":"130",
+        "N recibos":"130",
         "Importe total" :"58.23 EUR"
       }
     }
@@ -130,7 +130,7 @@ public class ClaseABorrar {
 				listFilesForFolder(fileEntry);
 			} else {
 				/**
-	 * crear log... mirar que no esté ya en manual o procesadas...
+	 * crear log... mirar que no este ya en manual o procesadas...
 	 * Crear log con la info que nos digan
 	 */
 
@@ -171,7 +171,7 @@ public class ClaseABorrar {
 								String [] partes = line.split("_");
 
 								if(partes.length==1) {
-									// No tiene prefijo, lo movemos a la carpeta de gestión manual
+									// No tiene prefijo, lo movemos a la carpeta de gestion manual
 									moverManual = true;
 								}
 

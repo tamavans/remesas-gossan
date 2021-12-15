@@ -86,7 +86,7 @@ public class Constants {
 	//TESTER
 	//public static final String SEND_TO_DEVOLUCIONES = "elohim@gossan.es";
 	
-	public static final String SUBJECT_DEVOLUCION = "Fichero de Devolución Operador ";
+	public static final String SUBJECT_DEVOLUCION = "Fichero de Devolucion Operador ";
 	public static final String TITLE_DEVOLUCIONES = "Listado de ficheros devueltos";
 	
 	public static final String ESTADO_OK = "OK";
