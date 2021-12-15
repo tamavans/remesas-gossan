@@ -30,11 +30,9 @@ import javax.xml.xpath.XPathFactory;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.json.simple.JSONValue;
 import org.w3c.dom.Document;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jcraft.jsch.ChannelSftp.LsEntry;
 import com.jcraft.jsch.JSchException;
@@ -64,7 +62,7 @@ public class ProcesoRemesa {
         proceso = new ProcesoRemesa();
 
         /**
-         * Par�metros de entrada:
+         * Parámetros de entrada:
          * 
          * -proceso: Posibles valores: "envio" o "devoluciones". Indica si debe hacerse el envio o las devoluciones de las remesas respectivamente
          * 
@@ -73,7 +71,7 @@ public class ProcesoRemesa {
 
         proceso.addLog(Constants.CARACTERES_IMPRESION_INICIO);
         proceso.addLog("Se inicia el proceso de envio/devoluciones de Remesas: " + utilidades.getFechaConHoras());
-        proceso.addLog("############ Par�metros recibidos ############");
+        proceso.addLog("############ Parámetros recibidos ############");
 
         if (args != null && args.length != 0) {
 
@@ -90,27 +88,27 @@ public class ProcesoRemesa {
 
                 if (args[0].split("=")[1].equals("envio")) {
 
-                    proceso.addLog("-proceso=envio: Se inicia proceso de env�o de remesas");
+                    proceso.addLog("-proceso=envio: Se inicia proceso de envío de remesas");
 
                     iniciarProceso("envio");
 
                 } else if (args[0].split("=")[1].equals("devoluciones")) {
 
-                    proceso.addLog("-proceso=devoluciones: Se inicia proceso de devoluci�n de remesas");
+                    proceso.addLog("-proceso=devoluciones: Se inicia proceso de devolución de remesas");
 
                     iniciarProceso("devoluciones");
 
                 } else {
-                    proceso.addLog("Error: El valor del par�metro -proceso no es v�lido");
+                    proceso.addLog("Error: El valor del parámetro -proceso no es válido");
                 }
 
             } else {
-                proceso.addLog("Error: Falta el par�metro de entrada: \"-proceso\"");
+                proceso.addLog("Error: Falta el parámetro de entrada: \"-proceso\"");
             }
 
         } else {
 
-            proceso.addLog("Error: No se reciben par�metros de entrada");
+            proceso.addLog("Error: No se reciben parámetros de entrada");
 
         }
 
@@ -123,7 +121,7 @@ public class ProcesoRemesa {
 
     private static void iniciarProceso(String modo) {
 
-        proceso.addLog("############ Configuraci�n ############");
+        proceso.addLog("############ Configuración ############");
 
         proceso.addLog("\t- PATH_JSON_MAPEOS: " + Constants.PATH_JSON_MAPEOS);
         proceso.addLog("\t- PATH_LOGS_ENVIOS: " + Constants.PATH_LOGS_ENVIOS);
@@ -143,7 +141,7 @@ public class ProcesoRemesa {
         proceso.addLog("\t- HOST_SFTP_AVATEL: " + Constants.HOST_SFTP_AVATEL);
         proceso.addLog("\t- PORT_SFTP_AVATEL: " + Constants.PORT_SFTP_AVATEL);
 
-        proceso.addLog("\t - Configuraci�n Mail:");
+        proceso.addLog("\t - Configuración Mail:");
 
         proceso.addLog("\t\t- FROM: Valor establecido por GS_PARAM: app.cliente.email.usr");
         proceso.addLog("\t\t- FROM_NAME: " + Constants.FROM_NAME);
@@ -156,7 +154,7 @@ public class ProcesoRemesa {
 
         if (modo.equals("envio")) {
 
-            proceso.addLog("############ Proceso env�o remesas ############");
+            proceso.addLog("############ Proceso envío remesas ############");
 
             int indice = 1;
 
@@ -261,7 +259,7 @@ public class ProcesoRemesa {
 
     private static void enviarCorreoDevoluciones(List<Fichero> listadoFicheros) {
 
-        proceso.addLog("\t\t F - Envia correo de notificaci�n de devoluciones");
+        proceso.addLog("\t\t F - Envia correo de notificación de devoluciones");
 
         utilidades.enviarCorreoDevoluciones(listadoFicheros);
 
@@ -319,7 +317,7 @@ public class ProcesoRemesa {
 
             utilidades.setupJsch(Constants.USER_SFTP_AVATEL, Constants.HOST_SFTP_AVATEL, Constants.PASSWORD_SFTP_AVATEL, 22);
             utilidades.conectarSFTP();
-            proceso.addLog("\t\t\t D - Conexi�n establecida:  " + Constants.HOST_SFTP_AVATEL + "@" + Constants.USER_SFTP_AVATEL);
+            proceso.addLog("\t\t\t D - Conexión establecida:  " + Constants.HOST_SFTP_AVATEL + "@" + Constants.USER_SFTP_AVATEL);
 
             utilidades.getChannelSftp().cd(Constants.PATH_BI_LOGS);
             proceso.addLog("\t\t\t D - cd:  " + Constants.PATH_BI_LOGS);
@@ -351,7 +349,7 @@ public class ProcesoRemesa {
 
                 utilidades.setupJsch(Constants.USER_SFTP_AVATEL, Constants.HOST_SFTP_AVATEL, Constants.PASSWORD_SFTP_AVATEL, 22);
                 utilidades.conectarSFTP();
-                proceso.addLog("\t\t\t C - Conexi�n establecida:  " + Constants.HOST_SFTP_AVATEL + "@" + Constants.USER_SFTP_AVATEL);
+                proceso.addLog("\t\t\t C - Conexión establecida:  " + Constants.HOST_SFTP_AVATEL + "@" + Constants.USER_SFTP_AVATEL);
 
                 for (int i = 0; i < listadoFicheros.size(); i++) {
 
@@ -377,7 +375,7 @@ public class ProcesoRemesa {
                                 File fileEntry = new File(Constants.PATH_TMP_FILES + listadoFicheros.get(i).getNombre());
                                 utilidades.subirSFTP(fileEntry.getAbsolutePath(), fileEntry.getName());
                                 listadoFicheros.get(i).setContieneErrores(true);
-                                listadoFicheros.get(i).setTipoError("Revisi�n Manual");
+                                listadoFicheros.get(i).setTipoError("Revisión Manual");
                                 proceso.addLog("\t\t\t\t  C. Subido el fichero " + fileEntry.getName());
 
                             } else {
@@ -460,7 +458,7 @@ public class ProcesoRemesa {
 
             } catch (JSchException e) {
                 todoCorrecto = false;
-                proceso.addLog("\t\t\t C - Error de conexi�n: " + e.getMessage());
+                proceso.addLog("\t\t\t C - Error de conexión: " + e.getMessage());
                 for (int i = 0; i < listadoFicheros.size(); i++) {
                     listadoFicheros.get(i).setContieneErrores(true);
                 }
@@ -681,7 +679,7 @@ public class ProcesoRemesa {
             bw.close();
 
         } catch (IOException e) {
-            proceso.addLog("\t\t\t Z - Error al a�adir log en el fichero: " + fichero + ": " + e.getMessage());
+            proceso.addLog("\t\t\t Z - Error al añadir log en el fichero: " + fichero + ": " + e.getMessage());
         }
 
     }
@@ -711,7 +709,7 @@ public class ProcesoRemesa {
 
             utilidades.setupJsch(Constants.USER_SFTP_AVATEL, Constants.HOST_SFTP_AVATEL, Constants.PASSWORD_SFTP_AVATEL, Constants.PORT_SFTP_AVATEL);
             utilidades.conectarSFTP();
-            proceso.addLog("\t\t\t E - Conexi�n establecida:  " + Constants.HOST_SFTP_AVATEL + "@" + Constants.USER_SFTP_AVATEL);
+            proceso.addLog("\t\t\t E - Conexión establecida:  " + Constants.HOST_SFTP_AVATEL + "@" + Constants.USER_SFTP_AVATEL);
 
             utilidades.getChannelSftp().cd(Constants.PATH_BI_LOGS);
             proceso.addLog("\t\t\t E - cd:  " + Constants.PATH_BI_LOGS);
@@ -726,7 +724,7 @@ public class ProcesoRemesa {
     }
 
     private static void enviarCorreo(Operador operador) {
-        proceso.addLog("\t\t G - Envia correo de notificaci�n del operador: " + operador.getNombreOperador());
+        proceso.addLog("\t\t G - Envia correo de notificación del operador: " + operador.getNombreOperador());
         utilidades.enviarCorreo(operador);
         proceso.addLog("\t\t G - Correo enviado satifastoriamente");
     }
@@ -738,7 +736,7 @@ public class ProcesoRemesa {
 
             utilidades.setupJsch(Constants.USER_SFTP_AVATEL, Constants.HOST_SFTP_AVATEL, Constants.PASSWORD_SFTP_AVATEL, Constants.PORT_SFTP_AVATEL);
             utilidades.conectarSFTP();
-            proceso.addLog("\t\t\t D - Conexi�n establecida:  " + Constants.HOST_SFTP_AVATEL + "@" + Constants.USER_SFTP_AVATEL);
+            proceso.addLog("\t\t\t D - Conexión establecida:  " + Constants.HOST_SFTP_AVATEL + "@" + Constants.USER_SFTP_AVATEL);
 
             utilidades.getChannelSftp().cd(Constants.PATH_TREASURE_OUT);
             proceso.addLog("\t\t\t D - cd:  " + Constants.PATH_TREASURE_OUT);
@@ -778,7 +776,7 @@ public class ProcesoRemesa {
 
             utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
             utilidades.conectarSFTPXRT();
-            proceso.addLog("\t\t\t C - Conexi�n establecida:  " + Constants.HOST_SFTP_XRT + "@" + Constants.USER_SFTP_XRT);
+            proceso.addLog("\t\t\t C - Conexión establecida:  " + Constants.HOST_SFTP_XRT + "@" + Constants.USER_SFTP_XRT);
 
             if (modoTest) {
                 utilidades.getChannelSftpXRT().cd(Constants.PATH_XRT_TEST);
@@ -818,7 +816,7 @@ public class ProcesoRemesa {
     }
 
     private static void obtenerInformacionFichero(Operador operador) {
-        proceso.addLog("\t\t B - Obtener informaci�n fichero");
+        proceso.addLog("\t\t B - Obtener información fichero");
 
         File ficheros = new File(Constants.PATH_TMP_FILES);
         try {
@@ -840,7 +838,7 @@ public class ProcesoRemesa {
                 utilidades.setupJsch(operador.getUserSSH(), operador.getIpSSH(), operador.getPasswordSSH(),
                         Integer.parseInt(operador.getPuertoSSH()));
                 utilidades.conectarSFTP();
-                proceso.addLog("\t\t\t A - Conexi�n establecida:  " + operador.getIpSSH() + "@" + operador.getUserSSH());
+                proceso.addLog("\t\t\t A - Conexión establecida:  " + operador.getIpSSH() + "@" + operador.getUserSSH());
                 utilidades.getChannelSftp().cd(operador.getPathRemesas());
                 proceso.addLog("\t\t\t A - cd  " + operador.getPathRemesas());
 
@@ -1050,24 +1048,31 @@ public class ProcesoRemesa {
             br.close();
         }
 
-        Object obj = JSONValue.parse(s);
+        
+      
+        
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode jsonOperadores = mapper.readTree(s);
+        
+        if(jsonOperadores!=null && jsonOperadores.size()>0) {
+        	
+        	for(int i = 0; i < jsonOperadores.get("operadores").size(); i++) {
+        
+        		Operador op = new Operador();
+                op.setUrl(jsonOperadores.get("operadores").get(i).get("url").toString().replace("\"", ""));
+                op.setUser(jsonOperadores.get("operadores").get(i).get("username").toString().replace("\"", ""));
+                op.setPassword(jsonOperadores.get("operadores").get(i).get("password").toString().replace("\"", ""));
 
-        JSONObject objeto = (JSONObject) obj;
-
-        JSONArray array = (JSONArray) objeto.get("operadores");
-
-        for (int i = 0; i < array.size(); i++) {
-
-            JSONObject objTemp = (JSONObject) array.get(i);
-
-            Operador op = new Operador();
-            op.setUrl(objTemp.get("url").toString());
-            op.setUser(objTemp.get("username").toString());
-            op.setPassword(objTemp.get("password").toString());
-
-            utilidades.getMapeo().put(Integer.toString(i), op);
-
+                utilidades.getMapeo().put(Integer.toString(i), op);
+        		
+        	}
+        	
         }
+        
+        
+
+            
+
 
     }
 
