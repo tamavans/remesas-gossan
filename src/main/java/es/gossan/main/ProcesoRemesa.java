@@ -216,7 +216,7 @@ public class ProcesoRemesa {
             if (todoCorrecto) {
 
                 subirFicheroDevBiLogsAvatel(listadoFicheros);
-                enviarCorreoDevoluciones(listadoFicheros);
+                //enviarCorreoDevoluciones(listadoFicheros);
             }
 
         }
@@ -358,7 +358,8 @@ public class ProcesoRemesa {
 
                                     File fileEntry = new File(Constants.PATH_TMP_FILES + listadoFicheros.get(i).getNombre());
 
-                                    Operador op = buscarOperadorByPrefijo(listadoFicheros.get(i).getIdRemesa());
+                                    Operador op = null;
+                                    op=	buscarOperadorByPrefijo(listadoFicheros.get(i).getIdRemesa());
 
                                     List<ErroresRecepcionCSBDTO> listadoErrores = utilidades.devolverRemesa(op, fileEntry);
 
@@ -447,24 +448,33 @@ public class ProcesoRemesa {
 
     private static Operador buscarOperadorByPrefijo(String idRemesa) {
         Operador op = null;
-        String prefijo = idRemesa.split("\\?")[0];
-        for (Entry<String, Operador> servidores : utilidades.getMapeo().entrySet()) {
+       
+   	 for (Entry<String, Operador> servidores : utilidades.getMapeo().entrySet()) {
 
-            Operador operador = servidores.getValue();
+         Operador operador = servidores.getValue();
+        
+         if (idRemesa!=null && idRemesa.contains(operador.getGsParams().get("PREFIJO_REMESA_SEPA"))) {
+             return operador;
+         }
 
-            if (prefijo.equals(operador.getGsParams().get("PREFIJO_REMESA_SEPA"))) {
-                op = operador;
-                break;
-            }
-
-        }
+     }
 
         return op;
     }
 
     private static boolean tienePrefijo(String idRemesa) {
     	boolean tienePrefijo = false;
-        tienePrefijo = idRemesa != null && !idRemesa.isBlank() && (idRemesa.contains("?") || buscarOperadorByPrefijo(idRemesa)!=null);
+    	
+    	 for (Entry<String, Operador> servidores : utilidades.getMapeo().entrySet()) {
+
+             Operador operador = servidores.getValue();
+            
+             if (idRemesa!=null && idRemesa.contains(operador.getGsParams().get("PREFIJO_REMESA_SEPA").trim())) {
+                 return true;
+             }
+
+         }
+    	
         return tienePrefijo;
     }
 
@@ -475,11 +485,18 @@ public class ProcesoRemesa {
         if (listadoFicheros != null && !listadoFicheros.isEmpty()) {
             try {
             	
-                // PRO
-                utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
-                utilidades.conectarSFTPXRT();
-                utilidades.getChannelSftpXRT().cd(Constants.PATH_XRT_SSDEV);
+            	
+            	//ahora temperal x escape
+            	utilidades.setupJschXRT(Constants.USER_SFTP_AVATEL, Constants.HOST_SFTP_AVATEL, Constants.PASSWORD_SFTP_AVATEL);
+            	utilidades.conectarSFTPXRT();
+                utilidades.getChannelSftpXRT().cd("/treasure_out/temporal");
                 proceso.addLog("\t\t  B. Nos dirigimoos a: cd " + Constants.PATH_XRT_SSDEV);
+            	
+                // PRO
+               // utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
+                //utilidades.conectarSFTPXRT();
+               // utilidades.getChannelSftpXRT().cd(Constants.PATH_XRT_SSDEV);
+               // proceso.addLog("\t\t  B. Nos dirigimoos a: cd " + Constants.PATH_XRT_SSDEV);
 
                 // TESTER
                 // utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);
@@ -553,12 +570,19 @@ public class ProcesoRemesa {
         proceso.addLog("\t  A. Leer ficheros de la carpeta SSDEV de XRT");
         List<Fichero> listadoFicheros = new ArrayList<Fichero>();
         try {
+        	
+        	// y temporal por tema del escape
+        	
+        	utilidades.setupJschXRT(Constants.USER_SFTP_AVATEL, Constants.HOST_SFTP_AVATEL, Constants.PASSWORD_SFTP_AVATEL);
+            utilidades.conectarSFTPXRT();
+            Vector<LsEntry> vectorFicheros = utilidades.getChannelSftpXRT().ls("/treasure_out/temporal");
+            proceso.addLog("\t\t  A. Listamos ficheros: ls " + Constants.PATH_XRT_SSDEV);
 
             // PRO
-            utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
-            utilidades.conectarSFTPXRT();
-            Vector<LsEntry> vectorFicheros = utilidades.getChannelSftpXRT().ls(Constants.PATH_XRT_SSDEV);
-            proceso.addLog("\t\t  A. Listamos ficheros: ls " + Constants.PATH_XRT_SSDEV);
+            //utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
+           // utilidades.conectarSFTPXRT();
+           //// Vector<LsEntry> vectorFicheros = utilidades.getChannelSftpXRT().ls(Constants.PATH_XRT_SSDEV);
+           // proceso.addLog("\t\t  A. Listamos ficheros: ls " + Constants.PATH_XRT_SSDEV);
 
             // TESTER
             // utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);

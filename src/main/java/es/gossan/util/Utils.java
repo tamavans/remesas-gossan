@@ -17,6 +17,9 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.TimeUnit;
 
+import javax.net.ssl.HostnameVerifier;
+import javax.net.ssl.SSLSession;
+
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpResponse;
@@ -108,10 +111,19 @@ public class Utils {
 	}
 
 	public void setupJschXRT(String username, String remoteHost, String password) throws JSchException {
-		JSch jsch = new JSch();
+		/*JSch jsch = new JSch();
 		Session jschSession = jsch.getSession(username, remoteHost);
 		jschSession.setPassword(password);
 		jschSession.setPort(Constants.PUERTO_XRT);
+		jschSession.setConfig("StrictHostKeyChecking", "no");
+		jschSession.connect();
+		this.channelSftpXRT = (ChannelSftp) jschSession.openChannel("sftp");*/
+		
+		
+		JSch jsch = new JSch();
+		Session jschSession = jsch.getSession(username, remoteHost);
+		jschSession.setPassword(password);
+		jschSession.setPort(22);
 		jschSession.setConfig("StrictHostKeyChecking", "no");
 		jschSession.connect();
 		this.channelSftpXRT = (ChannelSftp) jschSession.openChannel("sftp");
@@ -359,7 +371,10 @@ public class Utils {
 
 	private String doPost(String credential, String path, String bodyRequest) throws Exception  {
 
-		OkHttpClient client = new OkHttpClient.Builder().connectTimeout(10000,TimeUnit.MILLISECONDS).build();
+		//OkHttpClient client = new OkHttpClient.Builder().connectTimeout(10000,TimeUnit.MILLISECONDS).build();
+			
+		OkHttpClient client = OkHttpClientTool.getUnsafeOkHttpClient();
+		
 		RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), bodyRequest);
 
 		Request request = new Request.Builder().addHeader("Content-Type","application/json")
