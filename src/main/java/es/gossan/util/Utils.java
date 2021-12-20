@@ -2,7 +2,6 @@ package es.gossan.util;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -23,7 +22,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpResponse;
 import org.apache.http.entity.ContentType;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jcraft.jsch.ChannelSftp;
@@ -38,6 +36,7 @@ import es.gossan.common.dto.app.bi.facturacion.TipoFicheroDevolucion;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.dto.Fichero;
 import es.gossan.dto.Operador;
+import es.gossan.main.SSLFix;
 import es.gossan.util.HTTPUtils.METHOD;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
@@ -180,8 +179,8 @@ public class Utils {
 		Map<String, String> header = new HashMap<>();
 		header.put("Content-Type", ContentType.APPLICATION_JSON.toString());
 		try {
-
-			HttpResponse response = HTTPUtils.client.send(METHOD.POST, header, "http://"+op.getUrl()+"/be-gossan/api/login", "{\"username\":\"" + op.getUser() + "\", \"password\":\"" + op.getPassword() + "\"}", ContentType.APPLICATION_JSON);
+			SSLFix.execute();
+			HttpResponse response = HTTPUtils.client.send(METHOD.POST, header, "https://"+op.getUrl()+"/be-gossan/api/login", "{\"username\":\"" + op.getUser() + "\", \"password\":\"" + op.getPassword() + "\"}", ContentType.APPLICATION_JSON);
 			if (response != null && response.getStatusLine().getStatusCode() == 200) {
 				Map<String, String> map = (new ObjectMapper()).readValue(response.getEntity().getContent(),
 						new TypeReference<HashMap<String, String>>() {
@@ -253,32 +252,30 @@ public class Utils {
 		return new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
 	}
 
-	public void marcaRemesaTratada(Operador op, String idTramesa) {
+	public void marcaRemesaTratada(Operador op, String idTramesa) throws Exception {
 		String token = null;
 		try {
 			token = loginToken(op,false);
+			actualizarEstadoTramesa(op,token,idTramesa);
 		} catch (Exception e) {
-
+			throw e;
 		}
-		actualizarEstadoTramesa(op,token,idTramesa);
+		
 	}
 
-	private void actualizarEstadoTramesa(Operador operador, String token, String idRemesa) {
+	private void actualizarEstadoTramesa(Operador operador, String token, String idRemesa) throws IOException {
 
 
 		try {
-			sendPUT(token,"http://"+operador.getUrl()+"/be-gossan/api/app/xrt/remesas/updateRemesaTratata/"+idRemesa);
+			SSLFix.execute();
+			sendPUT(token,"https://"+operador.getUrl()+"/be-gossan/api/app/xrt/remesas/updateRemesaTratata/"+idRemesa);
 		} catch (IOException e) {
-			// error
+			throw e;
 		}
-
-
-
-
 
 	}
 
-	public void enviarCorreo(Operador operador) {
+	public void enviarCorreo(Operador operador) throws Exception {
 
 		MailDTO mailDto = new MailDTO();
 		mailDto.setFrom(operador.getGsParams().get("app.cliente.email.usr"));
@@ -335,9 +332,10 @@ public class Utils {
 		try {
 			token = loginToken(operador,false);
 			ObjectMapper json = new ObjectMapper();
-			doPost(token,"http://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
+			SSLFix.execute();
+			doPost(token,"https://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
 		} catch (Exception e) {
-			//CATCHS
+			throw e;
 		}
 
 
@@ -359,7 +357,7 @@ public class Utils {
 		return false;
 	}
 
-	private String doPost(String credential, String path, String bodyRequest)  {
+	private String doPost(String credential, String path, String bodyRequest) throws Exception  {
 
 		OkHttpClient client = new OkHttpClient.Builder().connectTimeout(10000,TimeUnit.MILLISECONDS).build();
 		RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), bodyRequest);
@@ -373,11 +371,15 @@ public class Utils {
 			if (response.isSuccessful()) {
 				return response.body().string();
 			}
+			
+			if(response.code()!=200) {
+				throw new Exception("Error "+response.body().string());
+			}
 
 		}catch(SocketTimeoutException e) {
-			//logger.info("Obtenemos timeOut pero lo damos como correcto");
+			throw e;
 		}catch (IOException e) {
-			//logger.error("Error al doPost() en el path: "+path+"y para el bodyRequest: "+bodyRequest+": "+e.getMessage()+":"+e.getCause());
+			throw e;
 		}
 
 
@@ -392,7 +394,7 @@ public class Utils {
 		this.token = token;
 	}
 
-	public void enviarCorreoDevoluciones(List<Fichero> listadoFicheros) {
+	public void enviarCorreoDevoluciones(List<Fichero> listadoFicheros) throws Exception {
 
 		MailDTO mailDto = null;
 
@@ -478,9 +480,10 @@ public class Utils {
 			try {
 				token = loginToken(operador,false);
 				ObjectMapper json = new ObjectMapper();
-				doPost(token,"http://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
+				SSLFix.execute();
+				doPost(token,"https://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
 			} catch (Exception e) {
-				//CATCHS
+				throw e;
 			}
 
 		}
@@ -488,6 +491,8 @@ public class Utils {
 
 	public List<ErroresRecepcionCSBDTO> devolverRemesa(Operador operador, File fichero) throws Exception {
 
+		if(operador==null) throw new Exception("Operador no encontrado");
+		
 		GenCSBSEPADTO dto = new GenCSBSEPADTO();
 		dto.setFechaDevolucion(null);
 		dto.setFileName(fichero.getName());
@@ -495,19 +500,18 @@ public class Utils {
 		dto.setIs(IOUtils.toByteArray(new FileInputStream(fichero)));
 		dto.setValidarCodigoRemesa(true);
 		dto.setValidarReferenciaSEPA(true);
-
+		List<ErroresRecepcionCSBDTO> listadoErrores = null;
+		
+		try {
 		String token = loginToken(operador,false);
 		ObjectMapper json = new ObjectMapper();
+		SSLFix.execute();
+		String respuesta = doPost(token,"https://"+operador.getUrl()+"/be-gossan/api/app/co/devoluciones/devolver",json.writeValueAsString(Collections.singletonList(dto)));
 
-		String respuesta = doPost(token,"http://"+operador.getUrl()+"/be-gossan/api/app/co/devoluciones/devolver",json.writeValueAsString(Collections.singletonList(dto)));
-
-		List<ErroresRecepcionCSBDTO> listadoErrores = null;
-
-		try {
 			listadoErrores = json.readValue(respuesta,new TypeReference<List<ErroresRecepcionCSBDTO>>() {
 			});
 		}catch(Exception e) {
-			listadoErrores = null;
+			throw e;
 		}
 
 		return listadoErrores;

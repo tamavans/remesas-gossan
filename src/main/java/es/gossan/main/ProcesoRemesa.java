@@ -215,7 +215,6 @@ public class ProcesoRemesa {
 
             if (todoCorrecto) {
 
-                eliminarFicherosXRT(listadoFicheros);
                 subirFicheroDevBiLogsAvatel(listadoFicheros);
                 enviarCorreoDevoluciones(listadoFicheros);
             }
@@ -224,46 +223,18 @@ public class ProcesoRemesa {
 
     }
 
-    private static void eliminarFicherosXRT(List<Fichero> listadoFicheros) {
-
-        proceso.addLog("\t\t  D. Eliminar ficheros SSDEV XRT");
-
-        try {
-            // PRO
-            utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
-            utilidades.conectarSFTPXRT();
-            utilidades.getChannelSftpXRT().cd(Constants.PATH_XRT_SSDEV);
-            proceso.addLog("\t\t  D. Poscionamos en: cd " + Constants.PATH_XRT_SSDEV);
-
-            // TESTER
-            // utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);
-            // utilidades.conectarSFTP();
-            // utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/SSDEV");
-            // proceso.addLog("\t\t D. Poscionamos en: cd /home/gossan/testAvatelRemesado/SSDEV");
-
-            proceso.addLog("\t\t  D. Procedemos a eliminar ficheros");
-
-            for (int i = 0; i < listadoFicheros.size(); i++) {
-
-                String nombreFichero = listadoFicheros.get(i).getNombre();
-                utilidades.getChannelSftp().rm(nombreFichero);
-                proceso.addLog("\t\t\t  D. Eliminado fichero: " + nombreFichero);
-
-            }
-
-        } catch (JSchException | SftpException e) {
-            proceso.addLog("\t  D. Error al conectarse al SFTP de XRT: " + e.getMessage());
-        }
-
-    }
-
     private static void enviarCorreoDevoluciones(List<Fichero> listadoFicheros) {
 
         proceso.addLog("\t\t F - Envia correo de notificación de devoluciones");
 
-        utilidades.enviarCorreoDevoluciones(listadoFicheros);
+        try {
+			utilidades.enviarCorreoDevoluciones(listadoFicheros);
+			proceso.addLog("\t\t F - Correo enviado satifastoriamente");
+		} catch (Exception e) {
+			proceso.addLog("\t\t F - Error a enviar correo:  "+e.getMessage());
+		}
 
-        proceso.addLog("\t\t F - Correo enviado satifastoriamente");
+        
 
     }
 
@@ -394,7 +365,7 @@ public class ProcesoRemesa {
                                     if (listadoErrores != null && !listadoErrores.isEmpty()) {
 
                                         proceso.addLog("\t\t\t\t  C. Recibimos errores de la API: ");
-
+                                        
                                         for (ErroresRecepcionCSBDTO erroresRecepcionCSBDTO : listadoErrores) {
                                             proceso.addLog("\t\t\t\t\t  C. Error: " + erroresRecepcionCSBDTO.getCodigo() + " -> "
                                                     + erroresRecepcionCSBDTO.getDetalleError());
@@ -419,13 +390,6 @@ public class ProcesoRemesa {
                                     // si va mal, movemos fichero a la carpeta errores
                                     listadoFicheros.get(i).setContieneErrores(true);
                                     proceso.addLog("\t\t\t\t  C. Error: " + e.getMessage());
-
-                                    Operador op = buscarOperadorByPrefijo(listadoFicheros.get(i).getIdRemesa());
-
-                                    if (op == null) {
-                                        op = new Operador();
-                                        op.setNombreOperador("OPERADOR SIN NOMBRE");
-                                    }
 
                                     listadoFicheros.get(i).setTipoError("Error carga Api");
                                     proceso.addLog("\t\t\t\t  C. Movemos fichero a treasure_error");
@@ -452,6 +416,19 @@ public class ProcesoRemesa {
                             listadoFicheros.get(i).setContieneErrores(true);
                         }
 
+                    }else {
+                    	
+                    	// mover a return_error porque los borra XRT
+                    	try {
+                    	 utilidades.getChannelSftp().cd(Constants.PATH_TREASURE_ERROR);
+                    	 proceso.addLog("\t\t\t\t  C. El fichero " + listadoFicheros.get(i).getNombre() + " contiene errores");
+                    	 File fileEntry = new File(Constants.PATH_TMP_FILES + listadoFicheros.get(i).getNombre());
+                         utilidades.subirSFTP(fileEntry.getAbsolutePath(), fileEntry.getName());
+                         proceso.addLog("\t\t\t\t  C. Subido el fichero " + listadoFicheros.get(i).getNombre() + "  en treasure_error");
+                    	}catch(Exception e) {
+                    		 proceso.addLog("\t\t\t\t  C. Error al mover a treasure_error " + e.getMessage());
+                    	}
+                    	
                     }
 
                 }
@@ -470,7 +447,7 @@ public class ProcesoRemesa {
 
     private static Operador buscarOperadorByPrefijo(String idRemesa) {
         Operador op = null;
-        String prefijo = idRemesa.split("_")[0];
+        String prefijo = idRemesa.split("\\?")[0];
         for (Entry<String, Operador> servidores : utilidades.getMapeo().entrySet()) {
 
             Operador operador = servidores.getValue();
@@ -486,7 +463,9 @@ public class ProcesoRemesa {
     }
 
     private static boolean tienePrefijo(String idRemesa) {
-        return idRemesa != null && !idRemesa.isBlank() && idRemesa.contains("_");
+    	boolean tienePrefijo = false;
+        tienePrefijo = idRemesa != null && !idRemesa.isBlank() && (idRemesa.contains("?") || buscarOperadorByPrefijo(idRemesa)!=null);
+        return tienePrefijo;
     }
 
     private static void parsearFicherosSSDEV(List<Fichero> listadoFicheros) {
@@ -495,6 +474,7 @@ public class ProcesoRemesa {
 
         if (listadoFicheros != null && !listadoFicheros.isEmpty()) {
             try {
+            	
                 // PRO
                 utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
                 utilidades.conectarSFTPXRT();
@@ -511,7 +491,7 @@ public class ProcesoRemesa {
 
                     try {
 
-                        InputStream io = utilidades.getChannelSftp().get(listadoFicheros.get(i).getNombre());
+                        InputStream io = utilidades.getChannelSftpXRT().get(listadoFicheros.get(i).getNombre());
                         File file = new File(Constants.PATH_TMP_FILES + listadoFicheros.get(i).getNombre());
                         OutputStream outputStream = new FileOutputStream(file);
                         IOUtils.copy(io, outputStream);
@@ -538,8 +518,8 @@ public class ProcesoRemesa {
 
                         listadoFicheros.get(i).setFechaProcesamiento(new SimpleDateFormat("dd/MM/yyyy").format(new Date()));
                         listadoFicheros.get(i).setRutaFichero("/SSDEV/" + listadoFicheros.get(i).getNombre());
-                        String importeTotal = xPath.compile("//Document/CstmrPmtStsRpt/OrgnlPmtInfAndSts/OrgnlCtrlSum").evaluate(doc);
-                        String numRecibos = xPath.compile("//Document/CstmrPmtStsRpt/OrgnlPmtInfAndSts/OrgnlNbOfTxs").evaluate(doc);
+                        String importeTotal = xPath.compile("//Document/CstmrPmtStsRpt/OrgnlGrpInfAndSts/OrgnlCtrlSum").evaluate(doc);
+                        String numRecibos = xPath.compile("//Document/CstmrPmtStsRpt/OrgnlGrpInfAndSts/OrgnlNbOfTxs").evaluate(doc);
                         listadoFicheros.get(i).setImporteTotal(importeTotal);
                         listadoFicheros.get(i).setNumeroRecibos(Integer.toString(Integer.parseInt(numRecibos)));
                         proceso.addLog("\t\t\t\t B - Obtenido CtrlSum: " + importeTotal);
@@ -619,7 +599,11 @@ public class ProcesoRemesa {
                     idRemesa = idRemesa.split("_")[1];
                 }
 
-                utilidades.marcaRemesaTratada(operador, idRemesa);
+                try {
+					utilidades.marcaRemesaTratada(operador, idRemesa);
+				} catch (Exception e) {
+					proceso.addLog("\t\t\t F - Error al actualizar la tramesa :" +e.getMessage());
+				}
             }
 
         }
@@ -725,8 +709,14 @@ public class ProcesoRemesa {
 
     private static void enviarCorreo(Operador operador) {
         proceso.addLog("\t\t G - Envia correo de notificación del operador: " + operador.getNombreOperador());
-        utilidades.enviarCorreo(operador);
-        proceso.addLog("\t\t G - Correo enviado satifastoriamente");
+        try {
+			utilidades.enviarCorreo(operador);
+			proceso.addLog("\t\t G - Correo enviado satifastoriamente");
+		} catch (Exception e) {
+			 proceso.addLog("\t\t G - Error al enviar el correo :"+e.getMessage());
+		}
+        
+        
     }
 
     private static void subirFicheroSFTPAvatel(Operador operador) {
@@ -868,8 +858,12 @@ public class ProcesoRemesa {
                 proceso.addLog("\t\t\t A - Error:  " + e.getMessage());
 
             }
-
+            
+            try {
             utilidades.desconectarSFTP();
+            }catch(Exception e) {
+            	 proceso.addLog("\t\t\t A - Error al desconectarse del SFTP:  " + e.getMessage());
+            }
 
         } else {
             proceso.addLog("\t\t\t A - No hay ficheros nuevos que leer");
@@ -884,11 +878,11 @@ public class ProcesoRemesa {
         proceso.addLog("\t\t Z - Obtener Ficheros de BBDD");
 
         try {
-
+        	SSLFix.execute();
             ObjectMapper objectMapper = new ObjectMapper();
             String token = utilidades.loginToken(operador, true);
             RemesaInfoDTO informacion = objectMapper
-                    .readValue(utilidades.sendGET(token, "http://" + operador.getUrl() + "/be-gossan/api/app/xrt/remesas/info"), RemesaInfoDTO.class);
+                    .readValue(utilidades.sendGET(token, "https://" + operador.getUrl() + "/be-gossan/api/app/xrt/remesas/info"), RemesaInfoDTO.class);
 
             if (informacion != null) {
 
