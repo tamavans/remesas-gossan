@@ -15,7 +15,6 @@ public class Constants {
 	public static final String PATH_LOGS_APP = "C:\\Users\\Elo\\Desktop\\Gossan\\TEST_PROCES\\logsApp_";
 	public static final String PATH_TMP_FILES = "C:\\Users\\Elo\\Desktop\\Gossan\\TEST_PROCES\\tmp\\";*/
 	
-	
 	//PRO
 	public static final String PATH_JSON_MAPEOS = "/home/gossan/app/proceso_remesado/mapeo.json";
 	public static final String PATH_LOGS_ENVIOS = "/home/gossan/app/proceso_remesado/logs_operadores/Rem_";

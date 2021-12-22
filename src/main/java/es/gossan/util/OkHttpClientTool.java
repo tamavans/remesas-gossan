@@ -10,17 +10,8 @@ import javax.net.ssl.X509TrustManager;
  
 import okhttp3.OkHttpClient;
  
-/*
- * @ Descripción: clase de herramienta Okhttp
-*@Author: marx
- * @ Hora: 5 de marzo de 2020 15:32:50
-*/
 public class OkHttpClientTool {
-    /**
-           * Obtener OkHttpClient
-     *
-     * @return OkHttpClient
-     */
+   
     public static OkHttpClient getUnsafeOkHttpClient() {
         try {
             final TrustManager[] trustAllCerts = new TrustManager[]{
@@ -44,17 +35,17 @@ public class OkHttpClientTool {
             sslContext.init(null, trustAllCerts, new java.security.SecureRandom());
             final javax.net.ssl.SSLSocketFactory sslSocketFactory = sslContext.getSocketFactory();
             OkHttpClient.Builder builder = new OkHttpClient.Builder();
-                         // Método obsoleto, el método de parámetro de construcción único está desactualizado, solo pase un X509TrustManager
-            //builder.sslSocketFactory(sslSocketFactory);
             builder.sslSocketFactory(sslSocketFactory, (X509TrustManager) trustAllCerts[0]);
- 
+            
             builder.hostnameVerifier(new HostnameVerifier() {
                 @Override
                 public boolean verify(String hostname, SSLSession session) {
                     return true;
                 }
             });
-            builder.connectTimeout(10000, TimeUnit.SECONDS);
+            builder .connectTimeout(300, TimeUnit.SECONDS)
+            .writeTimeout(300, TimeUnit.SECONDS)
+            .readTimeout(300, TimeUnit.SECONDS);
             return builder.build();
         } catch (Exception e) {
             throw new RuntimeException(e);

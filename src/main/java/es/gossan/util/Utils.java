@@ -15,10 +15,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.concurrent.TimeUnit;
-
-import javax.net.ssl.HostnameVerifier;
-import javax.net.ssl.SSLSession;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -111,22 +107,22 @@ public class Utils {
 	}
 
 	public void setupJschXRT(String username, String remoteHost, String password) throws JSchException {
-		/*JSch jsch = new JSch();
+		JSch jsch = new JSch();
 		Session jschSession = jsch.getSession(username, remoteHost);
 		jschSession.setPassword(password);
 		jschSession.setPort(Constants.PUERTO_XRT);
 		jschSession.setConfig("StrictHostKeyChecking", "no");
 		jschSession.connect();
-		this.channelSftpXRT = (ChannelSftp) jschSession.openChannel("sftp");*/
+		this.channelSftpXRT = (ChannelSftp) jschSession.openChannel("sftp");
 		
-		
-		JSch jsch = new JSch();
+		/*// test para apuntar a nuestro SFTP
+		 * JSch jsch = new JSch();
 		Session jschSession = jsch.getSession(username, remoteHost);
 		jschSession.setPassword(password);
 		jschSession.setPort(22);
 		jschSession.setConfig("StrictHostKeyChecking", "no");
 		jschSession.connect();
-		this.channelSftpXRT = (ChannelSftp) jschSession.openChannel("sftp");
+		this.channelSftpXRT = (ChannelSftp) jschSession.openChannel("sftp");*/
 	}
 
 	public void conectarSFTP() throws JSchException {
@@ -214,6 +210,8 @@ public class Utils {
 		HttpURLConnection con = (HttpURLConnection) obj.openConnection();
 		con.setRequestMethod("GET");
 		con.setRequestProperty("Authorization", credential);
+		con.setRequestProperty("Content-Type","application/json");
+		
 		int responseCode = con.getResponseCode();
 		if (responseCode == HttpURLConnection.HTTP_OK) { // success
 			BufferedReader in = new BufferedReader(new InputStreamReader(
@@ -267,7 +265,7 @@ public class Utils {
 	public void marcaRemesaTratada(Operador op, String idTramesa) throws Exception {
 		String token = null;
 		try {
-			token = loginToken(op,false);
+			token = loginToken(op,true);
 			actualizarEstadoTramesa(op,token,idTramesa);
 		} catch (Exception e) {
 			throw e;
@@ -342,7 +340,7 @@ public class Utils {
 
 		String token;
 		try {
-			token = loginToken(operador,false);
+			token = loginToken(operador,true);
 			ObjectMapper json = new ObjectMapper();
 			SSLFix.execute();
 			doPost(token,"https://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
@@ -369,6 +367,7 @@ public class Utils {
 		return false;
 	}
 
+	@SuppressWarnings("deprecation")
 	private String doPost(String credential, String path, String bodyRequest) throws Exception  {
 
 		//OkHttpClient client = new OkHttpClient.Builder().connectTimeout(10000,TimeUnit.MILLISECONDS).build();
@@ -440,8 +439,8 @@ public class Utils {
 			mailDto.setTemplate(Constants.TEMPLATE_DEV);
 			Map<String, Object> data = new HashMap<>();
 			Map<String, Object> values = new HashMap<>();
-			data.put("operador",operador.getNombreOperador());
 			data.put("title",Constants.TITLE_DEVOLUCIONES);
+			data.put("operador",operador.getNombreOperador());
 			data.put("values", values);
 			data.put("th","<th></th><th></th>");
 
@@ -493,7 +492,7 @@ public class Utils {
 
 			String token;
 			try {
-				token = loginToken(operador,false);
+				token = loginToken(operador,true);
 				ObjectMapper json = new ObjectMapper();
 				SSLFix.execute();
 				doPost(token,"https://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
@@ -518,7 +517,7 @@ public class Utils {
 		List<ErroresRecepcionCSBDTO> listadoErrores = null;
 		
 		try {
-		String token = loginToken(operador,false);
+		String token = loginToken(operador,true);
 		ObjectMapper json = new ObjectMapper();
 		SSLFix.execute();
 		String respuesta = doPost(token,"https://"+operador.getUrl()+"/be-gossan/api/app/co/devoluciones/devolver",json.writeValueAsString(Collections.singletonList(dto)));
@@ -532,21 +531,22 @@ public class Utils {
 		return listadoErrores;
 	}	
 
-	private  Operador buscarOperadorByPrefijo(String idRemesa) {
-		Operador op = null;
-		String prefijo = idRemesa.split("_")[0];
-		for (Entry<String, Operador> servidores : this.getMapeo().entrySet()) {
+    private Operador buscarOperadorByPrefijo(String idRemesa) throws Exception {
+        Operador op = null;
+       
+   	 for (Entry<String, Operador> servidores : this.getMapeo().entrySet()) {
 
-			Operador operador = servidores.getValue();
+         Operador operador = servidores.getValue();
+         
+         if(!operador.isOperadorValido()) throw new Exception("El operador "+operador.getNombreOperador()+" no es valido");
+        
+         if (idRemesa!=null && idRemesa.contains(operador.getGsParams().get("PREFIJO_REMESA_SEPA"))) {
+             return operador;
+         }
 
-			if(prefijo.equals(operador.getGsParams().get("PREFIJO_REMESA_SEPA"))) {
-				op = operador;
-				break;
-			}
+     }
 
-		}
-
-		return op;
-	}
+        return op;
+    }
 
 }

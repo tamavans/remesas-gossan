@@ -36,10 +36,6 @@ import org.apache.http.params.BasicHttpParams;
 import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
 
-
-
-
-
 @SuppressWarnings("deprecation")
 public enum HTTPUtils {
     client;
