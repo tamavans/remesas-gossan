@@ -685,26 +685,32 @@ public class ProcesoRemesa {
 
     private static void actualizarRemesasTratadas(Operador operador) {
         proceso.addLog("\t\t F - Actualizar Estado Remesas enviadas");
-
-        for (int i = 0; i < operador.getListadoFicheros().size(); i++) {
-
-            if (!operador.getListadoFicheros().get(i).isContieneErrores()) {
-                proceso.addLog("\t\t\t F - Actualizar Estado Remesa: " + operador.getListadoFicheros().get(i).getIdRemesa());
-
-                String idRemesa = operador.getListadoFicheros().get(i).getIdRemesa();
-
-                if (idRemesa.contains("_")) {
-                    idRemesa = idRemesa.split("_")[1];
-                }
-
-                try {
-					utilidades.marcaRemesaTratada(operador, idRemesa);
-				} catch (Exception e) {
-					proceso.addLog("\t\t\t F - Error al actualizar la tramesa :",e);
-				}
-            }
-
-        }
+       
+		        for (int i = 0; i < operador.getListadoFicheros().size(); i++) {
+		        	
+		        	 try {
+				            if (!operador.getListadoFicheros().get(i).isContieneErrores()) {
+				                proceso.addLog("\t\t\t F - Actualizar Estado Remesa: " + operador.getListadoFicheros().get(i).getIdRemesa());
+				
+				                String idRemesa = operador.getListadoFicheros().get(i).getIdRemesa();
+				
+				                if (idRemesa.contains("_")) {
+				                    idRemesa = idRemesa.split("_")[1];
+				                }
+				
+				                
+									utilidades.marcaRemesaTratada(operador, idRemesa);
+									
+				           
+								
+				            }
+		            
+		        	 } catch (Exception e) {
+			    			proceso.addLog("\t\t\t F - Error al actualizar la tramesa :",e);
+			    	 }
+		
+		        }
+        
 
     }
 
@@ -922,9 +928,11 @@ public class ProcesoRemesa {
         if (operador.getListadoFicheros() != null && !operador.getListadoFicheros().isEmpty()) {
 
             try {
-
+            	proceso.addLog("\\t\\t\\t Operador: "+operador.getUrl()+" / "+operador.getUser()+" / "+operador.getPassword());
+            	proceso.addLog("\t\t\t Intentamos conectarnos a: sftp -P "+operador.getPuertoSSH()+" -o StrictHostKeyChecking=no "+operador.getUserSSH()+"@"+operador.getIpSSH()+" --> Pass: "+operador.getPasswordSSH());
                 utilidades.setupJsch(operador.getUserSSH(), operador.getIpSSH(), operador.getPasswordSSH(),
                         Integer.parseInt(operador.getPuertoSSH()));
+                
                 utilidades.conectarSFTP();
                 proceso.addLog("\t\t\t A - Conexión establecida:  " + operador.getIpSSH() + "@" + operador.getUserSSH());
                 utilidades.getChannelSftp().cd(operador.getPathRemesas());
@@ -954,7 +962,6 @@ public class ProcesoRemesa {
 
             } catch (JSchException | SftpException e) {
                 proceso.addLog("\t\t\t A - Error:  " ,e);
-
             }
             
             try {
@@ -1017,10 +1024,12 @@ public class ProcesoRemesa {
                     }
 
                 } else {
+                	proceso.addLog("\t\t\t Z - Setamos operador como no valido porque no tenemos información de GSPARAM" );
                     operador.setOperadorValido(false);
                 }
 
             } else {
+            	proceso.addLog("\t\t\t Z - Setamos operador como no valido porque no tenemos información" );
                 operador.setOperadorValido(false);
             }
 
