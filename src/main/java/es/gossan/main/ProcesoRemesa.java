@@ -1023,8 +1023,8 @@ public class ProcesoRemesa {
             objectMapper.configure(Feature.AUTO_CLOSE_SOURCE, true);
             String token = utilidades.loginToken(operador, true);
             // PARA LOCAL
-           //String res = utilidades.sendGET(token, "http://" + operador.getUrl() + "/be-gossan/api/app/xrt/remesas/info");
-            String res = utilidades.sendGET(token, "https://" + operador.getUrl() + "/be-gossan/api/app/xrt/remesas/info");
+          //String res = utilidades.sendGET(token, "http://" + operador.getUrl() + "/be-gossan/api/app/xrt/remesas/info");
+           String res = utilidades.sendGET(token, "https://" + operador.getUrl() + "/be-gossan/api/app/xrt/remesas/info");
             RemesaInfoDTO informacion = objectMapper
                     .readValue(res,RemesaInfoDTO.class);
             

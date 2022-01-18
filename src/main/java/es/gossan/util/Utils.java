@@ -290,6 +290,17 @@ public class Utils {
 
 	public void enviarCorreo(Operador operador) throws Exception {
 
+		if(operador == null)  {
+			operador = new Operador();
+			operador.setNombreOperador("OPERADOR NO IDENTIFICADO");
+		}
+		
+		operador.setGsParams(new HashMap<String, String>());
+		operador.getGsParams().put("app.cliente.email.usr",Constants.EMAIL_OPERADOR_POR_DEFECTO); // email avatel
+		operador.setUrl(Constants.URL_OPERADOR_POR_DEFECTO); 
+		operador.setUser(Constants.USER_OPERADOR_POR_DEFECTO);
+		operador.setPassword(Constants.PASSWORD_OPERADOR_POR_DEFECTO);
+		
 		MailDTO mailDto = new MailDTO();
 		mailDto.setFrom(operador.getGsParams().get("app.cliente.email.usr"));
 		mailDto.setMails(Arrays.asList(StringUtils.split(StringUtils.replace(Constants.SEND_TO,TOKEN_COMA,TOKEN_PTOCOMA),TOKEN_PTOCOMA)));
@@ -420,17 +431,17 @@ public class Utils {
 			mailDto = new MailDTO();
 
 			Operador operador = this.buscarOperadorByPrefijo(listadoFicheros.get(i).getIdRemesa());
-
-			if(operador == null) {
+			if(operador == null)  {
 				operador = new Operador();
-				operador.setGsParams(new HashMap<String, String>());
-				operador.getGsParams().put("app.cliente.email.usr",Constants.EMAIL_OPERADOR_POR_DEFECTO); // email avatel
-				operador.setNombreOperador("OPERADOR NO IDENTIFICADO"); 
-				operador.setUrl(Constants.URL_OPERADOR_POR_DEFECTO); 
-				operador.setUser(Constants.USER_OPERADOR_POR_DEFECTO);
-				operador.setPassword(Constants.PASSWORD_OPERADOR_POR_DEFECTO);
-
+				operador.setNombreOperador("OPERADOR NO IDENTIFICADO");
 			}
+			
+			operador.setGsParams(new HashMap<String, String>());
+			operador.getGsParams().put("app.cliente.email.usr",Constants.EMAIL_OPERADOR_POR_DEFECTO); // email avatel
+			operador.setUrl(Constants.URL_OPERADOR_POR_DEFECTO); 
+			operador.setUser(Constants.USER_OPERADOR_POR_DEFECTO);
+			operador.setPassword(Constants.PASSWORD_OPERADOR_POR_DEFECTO);
+
 
 
 			mailDto.setFrom(operador.getGsParams().get("app.cliente.email.usr"));
