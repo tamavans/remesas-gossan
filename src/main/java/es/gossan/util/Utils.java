@@ -188,6 +188,9 @@ public class Utils {
 		header.put("Content-Type", ContentType.APPLICATION_JSON.toString());
 		try {
 			SSLFix.execute();
+			// PARA LOCAL
+			//HttpResponse response = HTTPUtils.client.send(METHOD.POST, header, "http://"+op.getUrl()+"/be-gossan/api/login", "{\"username\":\"" + op.getUser() + "\", \"password\":\"" + op.getPassword() + "\"}", ContentType.APPLICATION_JSON);
+			
 			HttpResponse response = HTTPUtils.client.send(METHOD.POST, header, "https://"+op.getUrl()+"/be-gossan/api/login", "{\"username\":\"" + op.getUser() + "\", \"password\":\"" + op.getPassword() + "\"}", ContentType.APPLICATION_JSON);
 			if (response != null && response.getStatusLine().getStatusCode() == 200) {
 				Map<String, String> map = (new ObjectMapper()).readValue(response.getEntity().getContent(),
@@ -411,7 +414,7 @@ public class Utils {
 	public void enviarCorreoDevoluciones(List<Fichero> listadoFicheros) throws Exception {
 
 		MailDTO mailDto = null;
-
+		
 		for(int i = 0; i < listadoFicheros.size(); i++) {
 
 			mailDto = new MailDTO();
@@ -448,44 +451,106 @@ public class Utils {
 			if(listadoFicheros.get(i).isContieneErrores()) {
 				data.put("th","<th>Tipo Error </th> <th>Ruta</th>");
 			}
-
-			Map<String,Object> hijo = new HashMap<String, Object>();
-			int indiceMapa = 1;
-			hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).isContieneErrores()?Constants.ESTADO_KO:Constants.ESTADO_OK);
-			indiceMapa++;
-
-			if(listadoFicheros.get(i).isContieneErrores()) {
+			
+			int indiceHijosTabla = 1;
+			
+			// Si hay errores de API ...
+			if(listadoFicheros.get(i).getListadoErroresAPI()!=null && !listadoFicheros.get(i).getListadoErroresAPI().isEmpty()) {
 				
-				hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getTipoError());
-				indiceMapa++;
-				hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getRutaFichero());
-				indiceMapa++;
 				
-			}else if(hayFicherosConErrores(listadoFicheros)) {
-				hijo.put(Integer.toString(indiceMapa),"");
-				indiceMapa++;
-				hijo.put(Integer.toString(indiceMapa),"");
-				indiceMapa++;
+				
+				for(int indiceErrores = 0; indiceErrores < listadoFicheros.get(i).getListadoErroresAPI().size(); indiceErrores++) {
+					
+					Map<String,Object> hijo = new HashMap<String, Object>();
+					int indiceMapa = 1;
+					hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).isContieneErrores()?Constants.ESTADO_KO:Constants.ESTADO_OK);
+					indiceMapa++;
+
+					if(listadoFicheros.get(i).isContieneErrores()) {
+						
+						hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getListadoErroresAPI().get(indiceErrores));
+						indiceMapa++;
+						hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getRutaFichero());
+						indiceMapa++;
+						
+					}else if(hayFicherosConErrores(listadoFicheros)) {
+						hijo.put(Integer.toString(indiceMapa),"");
+						indiceMapa++;
+						hijo.put(Integer.toString(indiceMapa),"");
+						indiceMapa++;
+					}else {
+						hijo.put(Integer.toString(indiceMapa),"");
+						indiceMapa++;
+						hijo.put(Integer.toString(indiceMapa),"");
+						indiceMapa++;
+					}
+					
+					hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getNombre());
+					indiceMapa++;
+					hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getIdRemesa());
+					indiceMapa++;
+					hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getNumeroRecibos());
+					indiceMapa++;
+					hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getImporteTotal());
+
+					if(!listadoFicheros.get(i).isContieneErrores()) {
+						values.put("hijo"+indiceHijosTabla+"_table-success",hijo);
+					}else {
+						values.put("hijo"+indiceHijosTabla+"_table-danger",hijo);
+					}
+					
+					indiceHijosTabla++;
+				}
+				
+				
 			}else {
-				hijo.put(Integer.toString(indiceMapa),"");
+				
+				// puede ser OK o errores de gestión manual
+				
+				Map<String,Object> hijo = new HashMap<String, Object>();
+				int indiceMapa = 1;
+				hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).isContieneErrores()?Constants.ESTADO_KO:Constants.ESTADO_OK);
 				indiceMapa++;
-				hijo.put(Integer.toString(indiceMapa),"");
+
+				if(listadoFicheros.get(i).isContieneErrores()) {
+					
+					hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getTipoError());
+					indiceMapa++;
+					hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getRutaFichero());
+					indiceMapa++;
+					
+				}else if(hayFicherosConErrores(listadoFicheros)) {
+					hijo.put(Integer.toString(indiceMapa),"");
+					indiceMapa++;
+					hijo.put(Integer.toString(indiceMapa),"");
+					indiceMapa++;
+				}else {
+					hijo.put(Integer.toString(indiceMapa),"");
+					indiceMapa++;
+					hijo.put(Integer.toString(indiceMapa),"");
+					indiceMapa++;
+				}
+				
+				hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getNombre());
 				indiceMapa++;
+				hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getIdRemesa());
+				indiceMapa++;
+				hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getNumeroRecibos());
+				indiceMapa++;
+				hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getImporteTotal());
+
+				if(!listadoFicheros.get(i).isContieneErrores()) {
+					values.put("hijo"+indiceHijosTabla+"_table-success",hijo);
+				}else {
+					values.put("hijo"+indiceHijosTabla+"_table-danger",hijo);
+				}
+				
+				indiceHijosTabla++;
+				
 			}
 			
-			hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getNombre());
-			indiceMapa++;
-			hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getIdRemesa());
-			indiceMapa++;
-			hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getNumeroRecibos());
-			indiceMapa++;
-			hijo.put(Integer.toString(indiceMapa),listadoFicheros.get(i).getImporteTotal());
-
-			if(!listadoFicheros.get(i).isContieneErrores()) {
-				values.put("hijo"+i+"_table-success",hijo);
-			}else {
-				values.put("hijo"+i+"_table-danger",hijo);
-			}
+			
+			
 
 			mailDto.setParamsTemplate(data);
 
@@ -495,6 +560,9 @@ public class Utils {
 				token = loginToken(operador,true);
 				ObjectMapper json = new ObjectMapper();
 				SSLFix.execute();
+				// para local
+				//doPost(token,"http://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
+				
 				doPost(token,"https://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
 			} catch (Exception e) {
 				throw e;
@@ -520,6 +588,10 @@ public class Utils {
 		String token = loginToken(operador,true);
 		ObjectMapper json = new ObjectMapper();
 		SSLFix.execute();
+		// para local
+		//String respuesta = doPost(token,"http://"+operador.getUrl()+"/be-gossan/api/app/co/devoluciones/devolver",json.writeValueAsString(Collections.singletonList(dto)));
+		
+		
 		String respuesta = doPost(token,"https://"+operador.getUrl()+"/be-gossan/api/app/co/devoluciones/devolver",json.writeValueAsString(Collections.singletonList(dto)));
 
 			listadoErrores = json.readValue(respuesta,new TypeReference<List<ErroresRecepcionCSBDTO>>() {

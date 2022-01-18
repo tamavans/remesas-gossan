@@ -1,5 +1,7 @@
 package es.gossan.dto;
 
+import java.util.ArrayList;
+import java.util.List;
 
 public class Fichero {
 
@@ -11,11 +13,13 @@ public class Fichero {
 	private String numeroRecibos;
 	private String rutaFichero;
 	private String tipoError;
+	private List<String> listadoErroresAPI;
 	
 	
 	public Fichero(String nombre) {
 		this.nombre= nombre;
 		setContieneErrores(contieneErrores);
+		listadoErroresAPI = new ArrayList<String>();
 	}
 	
 	public String getNombre() {
@@ -78,6 +82,14 @@ public class Fichero {
 		return "Fichero [nombre=" + nombre + ", contieneErrores=" + contieneErrores + ", idRemesa=" + idRemesa
 				+ ", fechaProcesamiento=" + fechaProcesamiento + ", importeTotal=" + importeTotal + ", numeroRecibos="
 				+ numeroRecibos + ", rutaFichero=" + rutaFichero + "]";
+	}
+
+	public List<String> getListadoErroresAPI() {
+		return listadoErroresAPI;
+	}
+
+	public void setListadoErroresAPI(List<String> listadoErroresAPI) {
+		this.listadoErroresAPI = listadoErroresAPI;
 	}
 	
 	

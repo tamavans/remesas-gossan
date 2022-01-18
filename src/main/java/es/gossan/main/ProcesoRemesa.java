@@ -136,20 +136,15 @@ public class ProcesoRemesa {
         proceso.addLog("\t- PATH_TMP_FILES: " + Constants.PATH_TMP_FILES);
         proceso.addLog("\t- PATH_XRT_TEST: " + Constants.PATH_XRT_TEST);
         proceso.addLog("\t- PATH_XRT_SSD: " + Constants.PATH_XRT_SSD);
-
         proceso.addLog("\t- USER_SFTP_XRT: " + Constants.USER_SFTP_XRT);
         proceso.addLog("\t- HOST_SFTP_XRT: " + Constants.HOST_SFTP_XRT);
         proceso.addLog("\t- PUERTO_XRT: " + Constants.PUERTO_XRT);
-
         proceso.addLog("\t- PATH_TREASURE_OUT: " + Constants.PATH_TREASURE_OUT);
         proceso.addLog("\t- PATH_XRT_BI_LOGS: " + Constants.PATH_BI_LOGS);
-
         proceso.addLog("\t- USER_SFTP_AVATEL: " + Constants.USER_SFTP_AVATEL);
         proceso.addLog("\t- HOST_SFTP_AVATEL: " + Constants.HOST_SFTP_AVATEL);
         proceso.addLog("\t- PORT_SFTP_AVATEL: " + Constants.PORT_SFTP_AVATEL);
-
         proceso.addLog("\t - Configuración Mail:");
-
         proceso.addLog("\t\t- FROM: Valor establecido por GS_PARAM: app.cliente.email.usr");
         proceso.addLog("\t\t- FROM_NAME: " + Constants.FROM_NAME);
         proceso.addLog("\t\t- REPLY: " + Constants.REPLY);
@@ -219,7 +214,8 @@ public class ProcesoRemesa {
 
             boolean todoCorrecto = procesarFicherosSSDEV(listadoFicheros);
 
-           if (todoCorrecto) {
+             
+            if (todoCorrecto) {
                 subirFicheroDevBiLogsAvatel(listadoFicheros);
                 enviarCorreoDevoluciones(listadoFicheros);
               }
@@ -272,24 +268,60 @@ public class ProcesoRemesa {
 
                 String creacionLinea = "OK | | ";
                 if (ficheroLog.isContieneErrores()) {
-                    creacionLinea = "KO | " + ficheroLog.getTipoError() + " | ";
-
-                    if (ficheroLog != null && ficheroLog.getTipoError() != null && ficheroLog.getTipoError().equals("Error carga Api")) {
-                        creacionLinea += "/return_errors ";
-                        ficheroLog.setRutaFichero("/return_errors");
-                    } else {
-                        ficheroLog.setRutaFichero("/treasure_man");
+                	
+                    creacionLinea = "KO | ";  
+                    
+                    if(ficheroLog.getTipoError().equals("Error carga Api")) {
+                    	
+                    	if(ficheroLog.getListadoErroresAPI()!=null && !ficheroLog.getListadoErroresAPI().isEmpty()) {
+                    		
+                    		for(int i = 0 ; i < ficheroLog.getListadoErroresAPI().size(); i++) {
+                    			creacionLinea = "KO | ";  
+                    			creacionLinea+=" "+ficheroLog.getListadoErroresAPI().get(i)+" | ";
+                    			creacionLinea += "/return_errors ";
+                                ficheroLog.setRutaFichero("/return_errors");
+                                creacionLinea += "| " + ficheroLog.getNombre() + " ";
+                                creacionLinea += "| " + ficheroLog.getIdRemesa() + " ";
+                                creacionLinea += "| " + ficheroLog.getFechaProcesamiento() + " ";
+                                creacionLinea += "| " + ficheroLog.getImporteTotal() + " ";
+                                creacionLinea += "| " + ficheroLog.getNumeroRecibos() + " ";
+                                agregarLineaLog(op.getNombreFicheroLog(), creacionLinea);
+                    			
+                    			
+                    		}
+                    		
+                    	}
+                    	
+                    }else {
+                    	
+                    	creacionLinea+=ficheroLog.getTipoError() + " | ";
+                    	ficheroLog.setRutaFichero("/treasure_man");
                         creacionLinea += "/treasure_man ";
+                        creacionLinea += "| " + ficheroLog.getNombre() + " ";
+                        creacionLinea += "| " + ficheroLog.getIdRemesa() + " ";
+                        creacionLinea += "| " + ficheroLog.getFechaProcesamiento() + " ";
+                        creacionLinea += "| " + ficheroLog.getImporteTotal() + " ";
+                        creacionLinea += "| " + ficheroLog.getNumeroRecibos() + " ";
+
+                        agregarLineaLog(op.getNombreFicheroLog(), creacionLinea);
+                    	
+                    	
+                    	
                     }
+
+                   
+                }else {
+                	
+                	creacionLinea += "| " + ficheroLog.getNombre() + " ";
+                    creacionLinea += "| " + ficheroLog.getIdRemesa() + " ";
+                    creacionLinea += "| " + ficheroLog.getFechaProcesamiento() + " ";
+                    creacionLinea += "| " + ficheroLog.getImporteTotal() + " ";
+                    creacionLinea += "| " + ficheroLog.getNumeroRecibos() + " ";
+                    
+                    agregarLineaLog(op.getNombreFicheroLog(), creacionLinea);
                 }
 
-                creacionLinea += "| " + ficheroLog.getNombre() + " ";
-                creacionLinea += "| " + ficheroLog.getIdRemesa() + " ";
-                creacionLinea += "| " + ficheroLog.getFechaProcesamiento() + " ";
-                creacionLinea += "| " + ficheroLog.getImporteTotal() + " ";
-                creacionLinea += "| " + ficheroLog.getNumeroRecibos() + " ";
-
-                agregarLineaLog(op.getNombreFicheroLog(), creacionLinea);
+               
 
                 indice++;
             }
@@ -325,7 +357,7 @@ public class ProcesoRemesa {
         if (listadoFicheros != null && !listadoFicheros.isEmpty()) {
 
             try {
-
+            	
                 utilidades.setupJsch(Constants.USER_SFTP_AVATEL, Constants.HOST_SFTP_AVATEL, Constants.PASSWORD_SFTP_AVATEL, 22);
                 utilidades.conectarSFTP();
                 proceso.addLog("\t\t\t C - Conexión establecida:  " + Constants.HOST_SFTP_AVATEL + "@" + Constants.USER_SFTP_AVATEL);
@@ -348,9 +380,9 @@ public class ProcesoRemesa {
                                 utilidades.getChannelSftp().cd(Constants.PATH_TREASURE_MAN);
                                 proceso.addLog("\t\t\t\t  C. cd " + Constants.PATH_TREASURE_MAN);
 
-                                // TESTER
-                                // utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/treasure_man");
-                                // proceso.addLog("\t\t\t\t C. cd /home/gossan/testAvatelRemesado/treasure_man");
+                                  // TESTER
+                                 //utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/treasure_man");
+                                 //proceso.addLog("\t\t\t\t C. cd /home/gossan/testAvatelRemesado/treasure_man");
                                 
                                 File fileEntry = new File(Constants.PATH_TMP_FILES + listadoFicheros.get(i).getNombre());
                                 utilidades.subirSFTP(fileEntry.getAbsolutePath(), fileEntry.getName());
@@ -379,6 +411,8 @@ public class ProcesoRemesa {
                                         for (ErroresRecepcionCSBDTO erroresRecepcionCSBDTO : listadoErrores) {
                                             proceso.addLog("\t\t\t\t\t  C. Error: " + erroresRecepcionCSBDTO.getCodigo() + " -> "
                                                     + erroresRecepcionCSBDTO.getDetalleError());
+                                            
+                                            listadoFicheros.get(i).getListadoErroresAPI().add(erroresRecepcionCSBDTO.getCodigo()+" -> "+erroresRecepcionCSBDTO.getDetalleError());
                                         }
 
                                         throw new Exception("API devoluciones contiene errores");
@@ -390,7 +424,7 @@ public class ProcesoRemesa {
 
                                     // TESTER
                                     // utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/treasure_in");
-                                    // proceso.addLog("\t\t\t\t C. cd /home/gossan/testAvatelRemesado/treasure_in");
+                                    //proceso.addLog("\t\t\t\t C. cd /home/gossan/testAvatelRemesado/treasure_in");
 
                                     utilidades.subirSFTP(fileEntry.getAbsolutePath(), fileEntry.getName());
                                     proceso.addLog("\t\t\t\t  C. Subido el fichero " + listadoFicheros.get(i).getNombre() + " en treasure_in");
@@ -515,11 +549,12 @@ public class ProcesoRemesa {
                 proceso.addLog("\t\t  B. Nos dirigimoos a: cd " + Constants.PATH_XRT_SSDEV);
 
                 // TESTER
-                // utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);
-                // utilidades.conectarSFTP();
-                // utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/SSDEV");
-                // proceso.addLog("\t\t B. Nos dirigimoos a: cd /home/gossan/testAvatelRemesado/SSDEV");
-
+                //utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);
+                //utilidades.conectarSFTP();
+                //utilidades.getChannelSftp().cd("/home/gossan/testAvatelRemesado/SSDEV");
+                //proceso.addLog("\t\t B. Nos dirigimoos a: cd /home/gossan/testAvatelRemesado/SSDEV");
+                //utilidades.setChannelSftpXRT(utilidades.getChannelSftp());
+                
                 for (int i = 0; i < listadoFicheros.size(); i++) {
 
                     try {
@@ -653,16 +688,16 @@ public class ProcesoRemesa {
             proceso.addLog("\t\t  A. Listamos ficheros: ls " + Constants.PATH_XRT_SSDEV);*/
 
             // PRO
-            utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
-            utilidades.conectarSFTPXRT();
-            Vector<LsEntry> vectorFicheros = utilidades.getChannelSftpXRT().ls(Constants.PATH_XRT_SSDEV);
-            proceso.addLog("\t\t  A. Listamos ficheros: ls " + Constants.PATH_XRT_SSDEV);
+              utilidades.setupJschXRT(Constants.USER_SFTP_XRT, Constants.HOST_SFTP_XRT, Constants.PASSWORD_SFTP_XRT);
+              utilidades.conectarSFTPXRT();
+              Vector<LsEntry> vectorFicheros = utilidades.getChannelSftpXRT().ls(Constants.PATH_XRT_SSDEV);
+              proceso.addLog("\t\t  A. Listamos ficheros: ls " + Constants.PATH_XRT_SSDEV);
 
             // TESTER
-            // utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);
-            // utilidades.conectarSFTP();
-            // Vector<LsEntry> vectorFicheros = utilidades.getChannelSftp().ls("/home/gossan/testAvatelRemesado/SSDEV");
-            // proceso.addLog("\t\t A. Listamos ficheros: ls /home/gossan/testAvatelRemesado/SSDEV");
+             //utilidades.setupJsch("gossan","10.48.12.19","pascuaL",22);
+             //utilidades.conectarSFTP();
+             //Vector<LsEntry> vectorFicheros = utilidades.getChannelSftp().ls("/home/gossan/testAvatelRemesado/SSDEV");
+             //proceso.addLog("\t\t A. Listamos ficheros: ls /home/gossan/testAvatelRemesado/SSDEV");
 
             if (vectorFicheros != null && !vectorFicheros.isEmpty()) {
 
@@ -987,6 +1022,8 @@ public class ProcesoRemesa {
             ObjectMapper objectMapper = new ObjectMapper();
             objectMapper.configure(Feature.AUTO_CLOSE_SOURCE, true);
             String token = utilidades.loginToken(operador, true);
+            // PARA LOCAL
+           //String res = utilidades.sendGET(token, "http://" + operador.getUrl() + "/be-gossan/api/app/xrt/remesas/info");
             String res = utilidades.sendGET(token, "https://" + operador.getUrl() + "/be-gossan/api/app/xrt/remesas/info");
             RemesaInfoDTO informacion = objectMapper
                     .readValue(res,RemesaInfoDTO.class);
