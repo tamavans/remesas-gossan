@@ -190,7 +190,7 @@ public class Utils {
 			SSLFix.execute();
 			// PARA LOCAL
 			//HttpResponse response = HTTPUtils.client.send(METHOD.POST, header, "http://"+op.getUrl()+"/be-gossan/api/login", "{\"username\":\"" + op.getUser() + "\", \"password\":\"" + op.getPassword() + "\"}", ContentType.APPLICATION_JSON);
-			
+			// PARA PRO
 			HttpResponse response = HTTPUtils.client.send(METHOD.POST, header, "https://"+op.getUrl()+"/be-gossan/api/login", "{\"username\":\"" + op.getUser() + "\", \"password\":\"" + op.getPassword() + "\"}", ContentType.APPLICATION_JSON);
 			if (response != null && response.getStatusLine().getStatusCode() == 200) {
 				Map<String, String> map = (new ObjectMapper()).readValue(response.getEntity().getContent(),
@@ -573,7 +573,7 @@ public class Utils {
 				SSLFix.execute();
 				// para local
 				//doPost(token,"http://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
-				
+				// para PRO
 				doPost(token,"https://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
 			} catch (Exception e) {
 				throw e;
@@ -602,7 +602,7 @@ public class Utils {
 		// para local
 		//String respuesta = doPost(token,"http://"+operador.getUrl()+"/be-gossan/api/app/co/devoluciones/devolver",json.writeValueAsString(Collections.singletonList(dto)));
 		
-		
+		// para PRO
 		String respuesta = doPost(token,"https://"+operador.getUrl()+"/be-gossan/api/app/co/devoluciones/devolver",json.writeValueAsString(Collections.singletonList(dto)));
 
 			listadoErrores = json.readValue(respuesta,new TypeReference<List<ErroresRecepcionCSBDTO>>() {

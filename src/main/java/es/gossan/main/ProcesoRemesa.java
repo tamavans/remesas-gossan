@@ -207,19 +207,18 @@ public class ProcesoRemesa {
 
             parsearFicherosSSDEV(listadoFicheros);
 
-            for (Entry<String, Operador> servidores : utilidades.getMapeo().entrySet()) {
+           for (Entry<String, Operador> servidores : utilidades.getMapeo().entrySet()) {
                 Operador operador = servidores.getValue();
                 obtenerFicherosBBDD(operador);
             }
-
+           
             boolean todoCorrecto = procesarFicherosSSDEV(listadoFicheros);
-
+            
              
             if (todoCorrecto) {
                 subirFicheroDevBiLogsAvatel(listadoFicheros);
                 enviarCorreoDevoluciones(listadoFicheros);
               }
-
         }
 
     }
@@ -334,7 +333,7 @@ public class ProcesoRemesa {
             proceso.addLog("\t\t\t D - cd:  " + Constants.PATH_BI_LOGS);
 
             for (int i = 0; i < listadoFicherosOperadores.size(); i++) {
-
+            	
                 utilidades.subirSFTP(listadoFicherosOperadores.get(i).getNombreFicheroLog(),
                         listadoFicherosOperadores.get(i).obtenerNombreFicheroLog());
                 proceso.addLog("\t\t\t D - Subido fichero log :  " + listadoFicherosOperadores.get(i).obtenerNombreFicheroLog()
@@ -728,9 +727,14 @@ public class ProcesoRemesa {
 				                proceso.addLog("\t\t\t F - Actualizar Estado Remesa: " + operador.getListadoFicheros().get(i).getIdRemesa());
 				
 				                String idRemesa = operador.getListadoFicheros().get(i).getIdRemesa();
-				
-				                if (idRemesa.contains("_")) {
+				                
+				                
+				                if (idRemesa!=null && idRemesa.contains("_")) {
 				                    idRemesa = idRemesa.split("_")[1];
+				                }
+				                
+				                if(idRemesa!=null) {
+				                	idRemesa = idRemesa.replace(operador.getGsParams().get("PREFIJO_REMESA_SEPA").trim(),"").trim();
 				                }
 				
 				                
@@ -1023,7 +1027,8 @@ public class ProcesoRemesa {
             objectMapper.configure(Feature.AUTO_CLOSE_SOURCE, true);
             String token = utilidades.loginToken(operador, true);
             // PARA LOCAL
-          //String res = utilidades.sendGET(token, "http://" + operador.getUrl() + "/be-gossan/api/app/xrt/remesas/info");
+           //String res = utilidades.sendGET(token, "http://" + operador.getUrl() + "/be-gossan/api/app/xrt/remesas/info");
+            // PARA PRO
            String res = utilidades.sendGET(token, "https://" + operador.getUrl() + "/be-gossan/api/app/xrt/remesas/info");
             RemesaInfoDTO informacion = objectMapper
                     .readValue(res,RemesaInfoDTO.class);
