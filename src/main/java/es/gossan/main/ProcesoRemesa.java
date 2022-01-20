@@ -207,7 +207,7 @@ public class ProcesoRemesa {
 
             parsearFicherosSSDEV(listadoFicheros);
 
-           for (Entry<String, Operador> servidores : utilidades.getMapeo().entrySet()) {
+          for (Entry<String, Operador> servidores : utilidades.getMapeo().entrySet()) {
                 Operador operador = servidores.getValue();
                 obtenerFicherosBBDD(operador);
             }
@@ -248,6 +248,7 @@ public class ProcesoRemesa {
 
         try {
             int indice = 1;
+            int counterLog = 1;
             for (Fichero ficheroLog : listadoFicheros) {
 
                 Operador op = buscarOperadorByPrefijo(ficheroLog.getIdRemesa());
@@ -259,8 +260,9 @@ public class ProcesoRemesa {
                     op.setNombreOperador("SIN_OP_" + indice);
                 }
 
-                inicializarFicheroDevBiLog(op);
-
+                inicializarFicheroDevBiLog(op,counterLog);
+                counterLog++;
+                op.setNombreSufijoFicheroDev(ficheroLog.getNombre());
                 listadoFicherosOperadores.add(op);
 
                 // Resultado | Tipo Error | Ruta| Nombre Fichero | ID de la remesa | Fecha de procesamiento | Importe total de la remesa | Num recibos
@@ -334,9 +336,10 @@ public class ProcesoRemesa {
 
             for (int i = 0; i < listadoFicherosOperadores.size(); i++) {
             	
-                utilidades.subirSFTP(listadoFicherosOperadores.get(i).getNombreFicheroLog(),
-                        listadoFicherosOperadores.get(i).obtenerNombreFicheroLog());
-                proceso.addLog("\t\t\t D - Subido fichero log :  " + listadoFicherosOperadores.get(i).obtenerNombreFicheroLog()
+            	String nombreSubida = replaceLastCharacters(9,listadoFicherosOperadores.get(i).obtenerNombreFicheroLog(),listadoFicherosOperadores.get(i).getNombreSufijoFicheroDev().replace(".xml","")+".txt");
+            	
+                utilidades.subirSFTP(listadoFicherosOperadores.get(i).getNombreFicheroLog(),nombreSubida);
+                proceso.addLog("\t\t\t D - Subido fichero log :  " + nombreSubida
                         + " en el directorio: bi_logs ");
 
             }
@@ -345,6 +348,11 @@ public class ProcesoRemesa {
             proceso.addLog("\t\t\t D - Error:  " , e);
         }
 
+    }
+    
+    public static String replaceLastCharacters(int numCaracters, String s, String reemplazo) {
+        int length = s.length();
+        return s.substring(0, length - numCaracters) + reemplazo;
     }
 
     private static boolean procesarFicherosSSDEV(List<Fichero> listadoFicheros) {
@@ -773,10 +781,10 @@ public class ProcesoRemesa {
 
     }
 
-    private static void inicializarFicheroDevBiLog(Operador operador) {
+    private static void inicializarFicheroDevBiLog(Operador operador, int counterLog) {
         String nombreFichero = "";
         try {
-            String name = operador.getNombreOperador().toUpperCase() + "_" + utilidades.fechaHorasFicheroLog() + ".txt";
+            String name = operador.getNombreOperador().toUpperCase() + "_" + utilidades.fechaHorasFicheroLog() + "_"+String.format("%05d" , counterLog)+".txt";
             nombreFichero = Constants.PATH_LOGS_ENVIOS_DEV + name;
             operador.setNameFile("Dev_" + name);
             operador.setNombreFicheroLog(nombreFichero);

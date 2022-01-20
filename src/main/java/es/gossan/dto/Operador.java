@@ -23,6 +23,7 @@ public class Operador {
 	private String puertoSSH;
 	private String passwordSSH;
 	private Map<String,String> gsParams;
+	private String nombreSufijoFicheroDev;
 	
 	public Operador() {
 		super();
@@ -191,6 +192,16 @@ public class Operador {
 
 	public void setGsParams(Map<String, String> gsParams) {
 		this.gsParams = gsParams;
+	}
+
+
+	public String getNombreSufijoFicheroDev() {
+		return nombreSufijoFicheroDev;
+	}
+
+
+	public void setNombreSufijoFicheroDev(String nombreSufijoFicheroDev) {
+		this.nombreSufijoFicheroDev = nombreSufijoFicheroDev;
 	}
 	
 
