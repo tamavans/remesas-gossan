@@ -436,7 +436,9 @@ public class Utils {
 				operador.setNombreOperador("OPERADOR NO IDENTIFICADO");
 			}
 			
+			if(operador.getGsParams()==null)
 			operador.setGsParams(new HashMap<String, String>());
+			
 			operador.getGsParams().put("app.cliente.email.usr",Constants.EMAIL_OPERADOR_POR_DEFECTO); // email avatel
 			operador.setUrl(Constants.URL_OPERADOR_POR_DEFECTO); 
 			operador.setUser(Constants.USER_OPERADOR_POR_DEFECTO);
@@ -445,7 +447,20 @@ public class Utils {
 
 
 			mailDto.setFrom(operador.getGsParams().get("app.cliente.email.usr"));
-			mailDto.setMails(Arrays.asList(StringUtils.split(StringUtils.replace(Constants.SEND_TO_DEVOLUCIONES,TOKEN_COMA,TOKEN_PTOCOMA),TOKEN_PTOCOMA)));
+			
+			
+			if(operador.getGsParams().get("MAIL_DEVOLUCIONES")!=null && !operador.getGsParams().get("MAIL_DEVOLUCIONES").isEmpty()) {
+				
+				mailDto.setMails(Arrays.asList(StringUtils.split(StringUtils.replace(operador.getGsParams().get("MAIL_DEVOLUCIONES"),TOKEN_COMA,TOKEN_PTOCOMA),TOKEN_PTOCOMA)));
+				mailDto.setBccmails(Arrays.asList(StringUtils.split(StringUtils.replace(Constants.SEND_TO_DEVOLUCIONES,TOKEN_COMA,TOKEN_PTOCOMA),TOKEN_PTOCOMA)));
+				
+			}else {
+				
+				mailDto.setMails(Arrays.asList(StringUtils.split(StringUtils.replace(Constants.SEND_TO_DEVOLUCIONES,TOKEN_COMA,TOKEN_PTOCOMA),TOKEN_PTOCOMA)));
+				
+			}
+			
+			
 			mailDto.setFromName(Constants.FROM_NAME);
 			mailDto.setReply(Constants.REPLY);
 			mailDto.setReplyName(Constants.REPLY_NAME);

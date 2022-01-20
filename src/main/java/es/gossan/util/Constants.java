@@ -8,7 +8,8 @@ public class Constants {
 	
 	public static final String CARACTERES_IMPRESION_INICIO = "#################################################################";
 	
-	//TESTER
+	// INICIO DATOS TESTER
+	
 	/*public static final String PATH_JSON_MAPEOS = "C:\\Users\\Elo\\Desktop\\Gossan\\TEST_PROCES\\mapeo.json";
 	public static final String PATH_LOGS_ENVIOS = "C:\\Users\\Elo\\Desktop\\Gossan\\TEST_PROCES\\logs_operadores\\Rem_";
 	public static final String PATH_LOGS_ENVIOS_DEV = "C:\\Users\\Elo\\Desktop\\Gossan\\TEST_PROCES\\logs_operadores\\Dev_";
@@ -42,39 +43,34 @@ public class Constants {
 	public static final String PASSWORD_SFTP_AVATEL="pascuaL";*/
 	
 	
-	//PRO
+	// FIN DATOS TESTER
+	
+
+	// INICIO DATOS PRODUCCIÓN
+	
 	public static final String PATH_JSON_MAPEOS = "/home/gossan/app/proceso_remesado/mapeo.json";
 	public static final String PATH_LOGS_ENVIOS = "/home/gossan/app/proceso_remesado/logs_operadores/Rem_";
 	public static final String PATH_LOGS_ENVIOS_DEV = "/home/gossan/app/proceso_remesado/logs_operadores/Dev_";
 	public static final String PATH_LOGS_APP = "/home/gossan/app/proceso_remesado/logsApp_";
 	public static final String PATH_TMP_FILES = "/home/gossan/app/proceso_remesado/tmp/";
 	
-	/**
-	 * Directorios de XRT
-	 */
 	public static final String PATH_XRT_TEST = "/TEST";
 	public static final String PATH_XRT_SSD = "/SDD";
 	public static final String PATH_XRT_SSDEV = "/SDDDEV";
 
-	// PRO
 	public static final String USER_SFTP_XRT = "5251";
 	public static final String PASSWORD_SFTP_XRT = "GNACfmuT";
 	public static final String HOST_SFTP_XRT = "sign.sagexrtsaas.es";
 	public static final int PUERTO_XRT = 2222;
 	
-		
-	// PRO Directorios de SFTP avatel
 	public static final String PATH_TREASURE_OUT = "/treasure_out";
 	public static final String PATH_BI_LOGS = "/bi_logs";
 	public static final String PATH_TREASURE_MAN ="/treasure_man";
 	public static final String PATH_TREASURE_IN = "/treasure_in_processed";
 	public static final String PATH_TREASURE_ERROR= "/return_errors";
 	
-	// PRO
 	public static final String SPPLITTER = "/";
 	
-	
-	// MAIL PRO
 	public static final String SEND_TO = "tesoreria@avatel.es";
 	
 	public static final String FROM_NAME = "Proceso Automatizado Remesas";
@@ -86,7 +82,6 @@ public class Constants {
 	
 	public static final String TITLE = "Listado de ficheros";
 	
-	//PRO
 	public static final String SEND_TO_DEVOLUCIONES = "tesoreria@avatel.es";
 	
 	public static final String SUBJECT_DEVOLUCION = "Fichero de Devolucion Operador ";
@@ -95,17 +90,15 @@ public class Constants {
 	public static final String ESTADO_OK = "OK";
 	public static final String ESTADO_KO = "KO";
 	
-	//PRO
 	public static final String USER_SFTP_AVATEL="gossan_sftp";
 	public static final String HOST_SFTP_AVATEL="10.45.100.233";
 	public static final int PORT_SFTP_AVATEL=22;
 	public static final String PASSWORD_SFTP_AVATEL="b8hkKJb63J";
 
-	
-	// OPERADOR POR DEFECTO PARA ENVIAR MAILS
 	public static final String EMAIL_OPERADOR_POR_DEFECTO = "info@avatel.es";
 	public static final String URL_OPERADOR_POR_DEFECTO= "10.250.10.136";
 	public static final String USER_OPERADOR_POR_DEFECTO= "AVATELMADINFOR875";
 	public static final String PASSWORD_OPERADOR_POR_DEFECTO= "tlZ28sPBpW";
 	
+	// FIN DATOS PRODUCCIÓN
 }
