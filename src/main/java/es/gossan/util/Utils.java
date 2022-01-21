@@ -401,7 +401,14 @@ public class Utils {
 			}
 			
 			if(response.code()!=200) {
-				throw new Exception("Error "+response.body().string());
+				String mensajeExcepcion = "Error: el código generado es: "+response.code();
+				mensajeExcepcion+=" la llamada se ha realizado hacia el path "+path;
+				mensajeExcepcion+=" el json de la llamada es: "+bodyRequest;
+				
+				if(response.body()!=null)
+				mensajeExcepcion+=" y el body del error es: "+response.body().string();
+				
+				throw new Exception(mensajeExcepcion);
 			}
 
 		}catch(SocketTimeoutException e) {
