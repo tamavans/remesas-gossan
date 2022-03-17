@@ -8,6 +8,9 @@ public class Constants {
 	
 	public static final String CARACTERES_IMPRESION_INICIO = "#################################################################";
 	
+	
+	public static final String RUTA_FICHERO_CONFIG = "";
+	
 	// INICIO DATOS TESTER
 	
 	/*public static final String PATH_JSON_MAPEOS = "C:\\Users\\Elo\\Desktop\\Gossan\\TEST_PROCES\\mapeo.json";
@@ -15,6 +18,8 @@ public class Constants {
 	public static final String PATH_LOGS_ENVIOS_DEV = "C:\\Users\\Elo\\Desktop\\Gossan\\TEST_PROCES\\logs_operadores\\Dev_";
 	public static final String PATH_LOGS_APP = "C:\\Users\\Elo\\Desktop\\Gossan\\TEST_PROCES\\logsApp_";
 	public static final String PATH_TMP_FILES = "C:\\Users\\Elo\\Desktop\\Gossan\\TEST_PROCES\\tmp\\";*/
+	//public static final String CARPETA_PARSEO_OK = "C:\\Users\\Elo\\Desktop\\Gossan\\TEST_PROCES\\parseo_OK\\";
+	//public static final String CARPETA_PARSEO_KO = "C:\\Users\\Elo\\Desktop\\Gossan\\TEST_PROCES\\parseo_KO\\";
 	
 	//TESTER
 	/*public static final String USER_SFTP_XRT = "5251";
@@ -25,7 +30,7 @@ public class Constants {
 	//TESTER
 	//public static final String PATH_TREASURE_OUT = "/home/gossan/testAvatelRemesado/treasure_out";
 	//public static final String PATH_BI_LOGS = "/home/gossan/testAvatelRemesado/bi_logs";
-	
+	 // public static final String PATH_RETURN_ERRORS_TEST= "/home/gossan/testAvatelRemesado/treasure_error";
 	
 	//TESTER
 	//public static final String SPPLITTER = "\\";
@@ -53,7 +58,9 @@ public class Constants {
 	public static final String PATH_LOGS_ENVIOS_DEV = "/home/gossan/app/proceso_remesado/logs_operadores/Dev_";
 	public static final String PATH_LOGS_APP = "/home/gossan/app/proceso_remesado/logsApp_";
 	public static final String PATH_TMP_FILES = "/home/gossan/app/proceso_remesado/tmp/";
-	
+	public static final String CARPETA_PARSEO_OK = "/home/gossan/app/proceso_remesado/parseo_OK/";
+	public static final String CARPETA_PARSEO_KO = "/home/gossan/app/proceso_remesado/parseo_ERROR/";
+	public static final String CARPETA_BACKUP = "/home/gossan/app/proceso_remesado/historialFicheros/";
 	public static final String PATH_XRT_TEST = "/TEST";
 	public static final String PATH_XRT_SSD = "/SDD";
 	public static final String PATH_XRT_SSDEV = "/SDDDEV";

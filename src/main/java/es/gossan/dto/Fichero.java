@@ -14,11 +14,21 @@ public class Fichero {
 	private String rutaFichero;
 	private String tipoError;
 	private List<String> listadoErroresAPI;
+	private Operador opFichero;
+	private boolean esAntiguo;
 	
 	
 	public Fichero(String nombre) {
 		this.nombre= nombre;
 		setContieneErrores(contieneErrores);
+		setEsAntiguo(false);
+		listadoErroresAPI = new ArrayList<String>();
+	}
+	
+	public Fichero(String nombre, boolean antiguo) {
+		this.nombre= nombre;
+		setContieneErrores(contieneErrores);
+		setEsAntiguo(antiguo);
 		listadoErroresAPI = new ArrayList<String>();
 	}
 	
@@ -90,6 +100,22 @@ public class Fichero {
 
 	public void setListadoErroresAPI(List<String> listadoErroresAPI) {
 		this.listadoErroresAPI = listadoErroresAPI;
+	}
+
+	public Operador getOpFichero() {
+		return opFichero;
+	}
+
+	public void setOpFichero(Operador opFichero) {
+		this.opFichero = opFichero;
+	}
+
+	public boolean isEsAntiguo() {
+		return esAntiguo;
+	}
+
+	public void setEsAntiguo(boolean esAntiguo) {
+		this.esAntiguo = esAntiguo;
 	}
 	
 	

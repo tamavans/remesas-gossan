@@ -8,6 +8,7 @@ import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -21,6 +22,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpResponse;
 import org.apache.http.entity.ContentType;
 
+import com.fasterxml.jackson.core.JsonParser.Feature;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jcraft.jsch.ChannelSftp;
@@ -32,6 +34,7 @@ import com.jcraft.jsch.SftpException;
 import es.gossan.common.dto.app.bi.facturacion.ErroresRecepcionCSBDTO;
 import es.gossan.common.dto.app.bi.facturacion.GenCSBSEPADTO;
 import es.gossan.common.dto.app.bi.facturacion.TipoFicheroDevolucion;
+import es.gossan.common.dto.app.co.cobros.RemesaInfoDTO;
 import es.gossan.common.dto.mail.MailDTO;
 import es.gossan.dto.Fichero;
 import es.gossan.dto.Operador;
@@ -114,15 +117,6 @@ public class Utils {
 		jschSession.setConfig("StrictHostKeyChecking", "no");
 		jschSession.connect();
 		this.channelSftpXRT = (ChannelSftp) jschSession.openChannel("sftp");
-		
-		/*// test para apuntar a nuestro SFTP
-		 * JSch jsch = new JSch();
-		Session jschSession = jsch.getSession(username, remoteHost);
-		jschSession.setPassword(password);
-		jschSession.setPort(22);
-		jschSession.setConfig("StrictHostKeyChecking", "no");
-		jschSession.connect();
-		this.channelSftpXRT = (ChannelSftp) jschSession.openChannel("sftp");*/
 	}
 
 	public void conectarSFTP() throws JSchException {
@@ -437,7 +431,7 @@ public class Utils {
 
 			mailDto = new MailDTO();
 
-			Operador operador = this.buscarOperadorByPrefijo(listadoFicheros.get(i).getIdRemesa());
+			Operador operador = listadoFicheros.get(i).getOpFichero();
 			if(operador == null)  {
 				operador = new Operador();
 				operador.setNombreOperador("OPERADOR NO IDENTIFICADO");
@@ -582,18 +576,15 @@ public class Utils {
 				
 			}
 			
-			
-			
-
 			mailDto.setParamsTemplate(data);
-
 
 			String token;
 			try {
+							
 				token = loginToken(operador,true);
 				ObjectMapper json = new ObjectMapper();
 				SSLFix.execute();
-				// para local
+				
 				//doPost(token,"http://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
 				// para PRO
 				doPost(token,"https://"+operador.getUrl()+"/be-gossan/api/system/comunicacion/mail/enviar",json.writeValueAsString(mailDto));
@@ -614,7 +605,7 @@ public class Utils {
 		dto.setTipoFichero(TipoFicheroDevolucion.SEPA_XML.ordinal());
 		dto.setIs(IOUtils.toByteArray(new FileInputStream(fichero)));
 		dto.setValidarCodigoRemesa(true);
-		dto.setValidarReferenciaSEPA(true);
+		dto.setValidarReferenciaSEPA(false);
 		List<ErroresRecepcionCSBDTO> listadoErrores = null;
 		
 		try {
@@ -636,22 +627,5 @@ public class Utils {
 		return listadoErrores;
 	}	
 
-    private Operador buscarOperadorByPrefijo(String idRemesa) throws Exception {
-        Operador op = null;
-       
-   	 for (Entry<String, Operador> servidores : this.getMapeo().entrySet()) {
-
-         Operador operador = servidores.getValue();
-         
-         if(!operador.isOperadorValido()) throw new Exception("El operador "+operador.getNombreOperador()+" no es valido");
-        
-         if (idRemesa!=null && idRemesa.contains(operador.getGsParams().get("PREFIJO_REMESA_SEPA"))) {
-             return operador;
-         }
-
-     }
-
-        return op;
-    }
-
+	
 }
