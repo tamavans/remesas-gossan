@@ -22,7 +22,7 @@ public class Constants {
 	//public static final String CARPETA_PARSEO_KO = "C:\\Users\\Elo\\Desktop\\Gossan\\TEST_PROCES\\parseo_KO\\";
 	
 	//TESTER
-	/*public static final String USER_SFTP_XRT = "5251";
+	/*public static final Strg USER_SFTP_XRT = "5251";
 	public static final String PASSWORD_SFTP_XRT = "GNACfmuT";
 	public static final String HOST_SFTP_XRT = "localhost";
 	public static final int PUERTO_XRT = 6500;*/
@@ -48,7 +48,7 @@ public class Constants {
 	public static final String PASSWORD_SFTP_AVATEL="pascuaL";*/
 	
 	
-	// FIN DATOS TESTER
+	// FIN DATOS TESTERin
 	
 
 	// INICIO DATOS PRODUCCIÓN
@@ -96,6 +96,8 @@ public class Constants {
 	
 	public static final String ESTADO_OK = "OK";
 	public static final String ESTADO_KO = "KO";
+	
+	// xxxx
 	
 	public static final String USER_SFTP_AVATEL="gossan_sftp";
 	public static final String HOST_SFTP_AVATEL="10.45.100.233";

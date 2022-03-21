@@ -27,6 +27,7 @@ import java.util.Vector;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathExpression;
@@ -37,6 +38,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.w3c.dom.Document;
 import org.w3c.dom.NodeList;
+import org.xml.sax.SAXException;
 
 import com.fasterxml.jackson.core.JsonParser.Feature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -63,7 +65,7 @@ public class ProcesoRemesa {
 		preiniciarProceso();
 	}
 
-	public static void main(String[] args) throws IOException, JSchException {
+	public static void main(String[] args) throws IOException, JSchException, ParserConfigurationException, SAXException {
 
 		proceso = new ProcesoRemesa();
 
@@ -126,7 +128,15 @@ public class ProcesoRemesa {
 
 	}
 
-	private static void iniciarProceso(String modo) {
+	private static void iniciarProceso(String modo) throws ParserConfigurationException, FileNotFoundException, SAXException, IOException {
+		
+		/*File file = new File(Constants.RUTA_FICHERO_CONFIG);
+		DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+        DocumentBuilder db = dbf.newDocumentBuilder();
+        Document doc = db.parse(new FileInputStream(file));
+        doc.normalize();
+        XPath xPath = XPathFactory.newInstance().newXPath();*/
+        //setJDBC(xPath.compile("//configuracionLogin/JDBC").evaluate(doc));
 
 		proceso.addLog("############ Configuración ############");
 
@@ -239,7 +249,7 @@ public class ProcesoRemesa {
 				
 				Path temp = null;
 				try {
-					if(!Files.exists(Paths.get(Constants.CARPETA_BACKUP + listadoFicheros.get(i).getNombre())))
+					if(!Files.exists(Paths.get(Constants.CARPETA_BACKUP + listadoFicheros.get(i).getNombre())) && listadoFicheros.get(i).isEsAntiguo())
 						temp = Files.copy(Paths.get(fileEntry.getAbsolutePath()),Paths.get(Constants.CARPETA_BACKUP + new SimpleDateFormat("dd_MM_yyyy_HH_mm_ss").format(new Date())+ "_"+ listadoFicheros.get(i).getNombre()));
 				} catch (IOException e) {
 					proceso.addLog("\t\t  B. Error al mover el fichero "+listadoFicheros.get(i).getNombre(),e);
@@ -790,7 +800,6 @@ public class ProcesoRemesa {
 				
 			} 
 			 
-
 			if(!fichero.isContieneErrores()) {
 
 				try {
@@ -801,10 +810,24 @@ public class ProcesoRemesa {
 					Document doc = db.parse(new FileInputStream(fileEntry));
 					doc.normalize();
 					XPath xPath = XPathFactory.newInstance().newXPath();
-					String msgId = xPath.compile("//Document/CstmrPmtStsRpt/OrgnlGrpInfAndSts/OrgnlMsgId").evaluate(doc);
+					
+					String msgId = "";
+					String BIC = "";
+
+					BIC = xPath.compile("//Document/CstmrPmtStsRpt/GrpHdr/InitgPty/Id/OrgId/BICOrBEI").evaluate(doc);
+					
+					
+					if(BIC!=null && !BIC.isBlank() && !BIC.equals("CAIXESBBXXX")) {
+						msgId = xPath.compile("//Document/CstmrPmtStsRpt/OrgnlGrpInfAndSts/OrgnlMsgId").evaluate(doc);
+					}else {
+						msgId = xPath.compile("//Document/CstmrPmtStsRpt/OrgnlPmtInfAndSts/OrgnlPmtInfId").evaluate(doc);
+					}
+					
+					
 					fichero.setIdRemesa(msgId);
 					proceso.addLog("\t\t\t\t B - Obtenido MsgId: " + msgId);
-
+					
+					 
 					fichero.setFechaProcesamiento(new SimpleDateFormat("dd/MM/yyyy").format(new Date()));
 					fichero.setRutaFichero("/SSDEV/" + fichero.getNombre());
 
@@ -1545,7 +1568,6 @@ public class ProcesoRemesa {
 		if(jsonOperadores!=null && jsonOperadores.size()>0) {
 
 			for(int i = 0; i < jsonOperadores.get("operadores").size(); i++) {
-
 				Operador op = new Operador();
 				op.setUrl(jsonOperadores.get("operadores").get(i).get("url").toString().replace("\"", ""));
 				op.setUser(jsonOperadores.get("operadores").get(i).get("username").toString().replace("\"", ""));
