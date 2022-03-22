@@ -61,7 +61,8 @@ public class ProcesoRemesa {
 	static boolean modoTest = false;
 
 
-	public ProcesoRemesa() throws IOException, JSchException {
+	public ProcesoRemesa() throws IOException, JSchException, ParserConfigurationException, SAXException {
+		Constants.inicializarValores();
 		preiniciarProceso();
 	}
 
@@ -130,14 +131,6 @@ public class ProcesoRemesa {
 
 	private static void iniciarProceso(String modo) throws ParserConfigurationException, FileNotFoundException, SAXException, IOException {
 		
-		/*File file = new File(Constants.RUTA_FICHERO_CONFIG);
-		DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
-        DocumentBuilder db = dbf.newDocumentBuilder();
-        Document doc = db.parse(new FileInputStream(file));
-        doc.normalize();
-        XPath xPath = XPathFactory.newInstance().newXPath();*/
-        //setJDBC(xPath.compile("//configuracionLogin/JDBC").evaluate(doc));
-
 		proceso.addLog("############ Configuración ############");
 
 		proceso.addLog("\t- PATH_JSON_MAPEOS: " + Constants.PATH_JSON_MAPEOS);
@@ -313,8 +306,10 @@ public class ProcesoRemesa {
 					utilidades.setupJsch(Constants.USER_SFTP_AVATEL, Constants.HOST_SFTP_AVATEL, Constants.PASSWORD_SFTP_AVATEL, 22);
 					utilidades.conectarSFTP();
 					proceso.addLog("\t\t\t C - Conexión establecida:  " + Constants.HOST_SFTP_AVATEL + "@" + Constants.USER_SFTP_AVATEL);
+					
 					utilidades.getChannelSftp().cd(Constants.PATH_TREASURE_ERROR);
 					proceso.addLog("\t\t\t\t  C. El fichero " + listOfFiles[i].getName() + " contiene errores");
+					
 					File fileEntry = new File(Constants.CARPETA_PARSEO_KO + listOfFiles[i].getName());
 					utilidades.subirSFTP(fileEntry.getAbsolutePath(), fileEntry.getName());
 					proceso.addLog("\t\t\t\t  C. Subido el fichero " + listOfFiles[i].getName() + "  en treasure_error");
@@ -817,7 +812,7 @@ public class ProcesoRemesa {
 					BIC = xPath.compile("//Document/CstmrPmtStsRpt/GrpHdr/InitgPty/Id/OrgId/BICOrBEI").evaluate(doc);
 					
 					
-					if(BIC!=null && !BIC.isBlank() && !BIC.equals("CAIXESBBXXX")) {
+					if(BIC==null || !BIC.equals("CAIXESBBXXX")) {
 						msgId = xPath.compile("//Document/CstmrPmtStsRpt/OrgnlGrpInfAndSts/OrgnlMsgId").evaluate(doc);
 					}else {
 						msgId = xPath.compile("//Document/CstmrPmtStsRpt/OrgnlPmtInfAndSts/OrgnlPmtInfId").evaluate(doc);
